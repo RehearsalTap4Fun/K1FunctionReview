@@ -41,7 +41,7 @@ description: Align K1 requirements and run static prechecks or runtime acceptanc
 
 ## 验收操作入口：MCP 优先
 
-能通过 MCP 连接完成的验收操作，优先使用 MCP，包括 Unity 状态读取、游戏操作、GM、日志及截图取证；非必要不使用 Computer Use。工具未直接出现在当前会话时，先检查已有 MCP 连接、实例及自定义工具；连接失败先排查服务、端口、目标实例、编译/重载和认证，并尝试恢复已有连接。仅当必要步骤确实缺少可用 MCP 能力、连接恢复后仍不可用，或断言本身必须验证原生输入时，才对该步骤使用 Computer Use，记录原因与范围；MCP 恢复可用后继续使用 MCP。详细执行规则见 [运行验收的操作入口选择](references/runtime-acceptance.md#操作入口选择mcp-优先)。
+Unity 验收开测或续跑时，先完成实例与 MCP 能力核对，再按用例选择操作入口。状态、截图、日志、回包和获授权的 GM 前置优先用 MCP。使用 Computer Use 前记录具体动作与能力缺口，有对应能力时用 MCP 回读结果，桥接恢复后立即切回能由 MCP 完成的操作。执行步骤和证据口径见 [运行验收的操作入口选择](references/runtime-acceptance.md#操作入口选择mcp-优先)。
 
 需要 GM 前置或调试时，先看 [真机、Unity GM 入口与 Req](references/gm-entry-and-req.md)：已启用 GM 的真机包可从主界面按钮进入快捷面板及命令行；Unity Play 模式可用 `Tools/工具箱` 的“GM输入”“GM工具”，也可在已连接的运行时直接发送 `GMReq`。按本轮权限、角色和服务器核对命令作用范围，GM 结果不代替正常业务验收。
 
