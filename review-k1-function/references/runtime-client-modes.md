@@ -33,6 +33,8 @@
 2. 用对应版本的 Unity 重新打开工程：`open -a <Unity.app> --args -projectPath <客户端工程>`。
 3. 轮询 MCP 的 HTTP 端口（默认 8080），GET 返回 406 即表示服务已就绪；之后重建 MCP 会话。
 
+**编辑器启动卡「SDK returned no usable DLC CDN URLs」**（602 客户端 dev 合入 NK-10893 后）：`LoginMgrNew.UseSdkDlcCdn()` 固定为 true，编辑器里 `TGS.SDKCdn.GetLines(CdnDlc)` 返回 0 条，启动停在 CDNWaitHostUrl。每次进 Play 前用 execute_code 把 `TFW.Prefs.FilePrefs.I("dlc_cdn_boot")` 中键 `<AppInfo.Env>_<AppInfo.Version>`（如 `dev_1.0.602`，Editor 刚启动时 AppInfo 可能为空，直接用该字面量）写成 `"0"` 并 Save；每次启动都会写回 `"1"`，所以重进 Play 都要再写。属于编辑器环境问题，不记业务失败。
+
 2026-11-18 实测：约 2 秒退出、40 秒就绪，swap 从 13.9 GB 降到约 5 GB。如果端口一直没起来，先检查这个 EditorPrefs 是否被改回，最后才请用户在 `Window → MCP for Unity` 手动点 Start。重启后重新核对项目、提交、登录目标和 Play 状态。
 
 ## 真机包路径

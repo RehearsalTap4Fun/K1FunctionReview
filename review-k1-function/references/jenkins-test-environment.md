@@ -138,3 +138,7 @@ python scripts/jenkins_test_environment.py poll --receipt <deploy-receipt.json>
 5. 保存运行清单为 runtime 台账 environmentEvidence；仍有明确缺口时保留未确认范围，完成其他独立用例。
 
 首选本设备已获分配、确认独占且满足版本与用例条件的已有测试服；没有合适实例时先明确目标和必要参数，再按授权部署新环境。同服复用仅适用于用户明确指定且已统一协调的例外。服务器和账号变化、数据导入、资源消耗以及到期时间均纳入收尾记录。
+
+## 新建本人服后在 Unity 编辑器建角（602 实测）
+
+新部署的空服通常不在登录页「所有服务器」列表里，而快速登录在服务端会拒绝 `UNITY_EDITOR` 平台建角（`OnFastLoginReq` 只允许登录已有角色）。编辑器里建角：Play 停在登录页时，反射调用 `UI.UILogin` 的私有方法 `DoSwitchServer(new cspb.Server{ serverID = <sid>, name = "<sid>" })`，走正常 CreatRole 流程，几秒后 `LPlayer` 即为新角色@目标服。新角色不经引导可用 door `stage <pid> <n>` 推主线关卡；需要触发 `player_max_stage` 类事件（触发礼包等）时再用 `setroguelvl <pid> <n+1>` 走一次真实首通（`stage` GM 只发 `player_train_level`）。选十分支等配置分组服时，SID 要同时落在 `ServerGroupCfg` 对应组和目标功能开关的 DevStatus 范围内，并避开主机现有容器的后三位端口。
