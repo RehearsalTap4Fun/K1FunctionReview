@@ -34,6 +34,7 @@
 
 | 来源ID | 日期 / 批次 | 需求版本 / 三端版本 | 文件或文档定位 | 验证层级 / 可访问情况 |
 |---|---|---|---|---|
+| DB-SRC05 | 2026-11-27 nk11040-20261127-r10 | config d93b1fcb81 · game 1911b9f1ed（2605 #12590）· client dc39fe49c017（Jenkins #1574） | FunctionPreview/.tmp/nk11040-20261120（plan/state/baseline-r10、evidence/r10）、reports/nk11040-20261127-r10-server | 首批投放方案；服务端 console 路径；Unity 未跑 |
 | DB-SRC04 | 2026-11-24 nk11040-20261124-r9 | client 66b3441fbee6（Jenkins #1524）· game 1911b9f1ed（2605 #12507）· config c2fa9dc95a | FunctionPreview/.tmp/nk11040-20261120（plan/state/baseline-r9、evidence/r9）、reports/nk11040-20261124-r9-unity | 第 2 点战斗机制特性；Unity + 服务器 console 实战；本地证据 |
 | DB-SRC03 | 2026-11-23 nk11040-20261123-r4 / -r5 | client a5ed7c22c1aa · game aab77a7f6d · config 85fd6bf71e | reports/nk11040-20261123-r4-unity（蓝底框版，已被 r5 替代）、-r5-unity | Unity 运行验收；本地证据 |
 | DB-SRC02 | 2026-11-23 nk11040-20261123-r3 | client 893804d6691c（含导表 00f58c67510a）· game aab77a7f6d · config 85fd6bf71e | FunctionPreview/.tmp/nk11040-20261120（plan/state/baseline-r3）、reports/nk11040-20261123-r3-unity | Unity 运行复验；本地证据，不随包分发 |
@@ -76,3 +77,5 @@
 | DB-OP-07 | 攻城后攻方编队兵力打空，再出征回 ErrCodeLineupPowerIsZero，`LineupBuildRemoveReq` 回 ErrCodeLineupPowerNotFull；多准备几支满编队（一键编队有 3 支），对照组用另一支编队 | 英雄自带机制属性会混进快照（编队 1 主将自带暴击、编队 2 自带连击），对照时先看「英雄级」层 | 已验证 | 2026-11-24 / DB-SRC04 |
 | DB-OP-08 | Unity 以 console 角色登录：快速登录面板 InputField1 填目标 pid，点列表里任意已有角色条目即可（probe/fastlogin-267290-2605.sh）。**console 不要再以 Unity 当前角色登录**，会把 Unity 会话挤掉（r9 回归时踩到，Unity 停在掉线框，之后客户端读数是旧缓存） | — | 已验证 | 2026-11-24 / DB-SRC04 |
 | DB-OP-09 | 本机访问 Google 翻译母表导出会超时（curl 307 后 60s 无数据），Editor 内 I18NBootStrap 一直 GoogleSheetIsDone=False。新 key 走 Jenkins K1_Build_Config_I18N_Mac（Config+I18N）同步到客户端分支后快进本地，Unity 读 tsv 即可显示 | 英/俄/阿未翻译时 tsv 里值为空 | 已验证 | 2026-11-24 / DB-SRC04 |
+| DB-CODE-04 | 首批投放方案后特性类型为 34 连击值/35 暴击值/36 闪避值/37 额外伤害/40 暴击伤害(21051)/41 连击伤害(21052)；38/39 从表中移除，其多语言 key 已有各语种「反击/克制」译文，留给后续批次。客户端特性提示 `DPetBreedUtil.GetTraitDesc` 万分值用 `0.0#`、部队战力详情 `TroopPowerUI.FormatMechPropValue` 有第二位小数时精度 2 | 战报 BattleMechInfo 只列编队实际拥有的机制（r10 为 mechId 1~4）；暴伤/连伤是暴击/连击伤害分量，不单列 | 已验证 dev_NK-11040 | 2026-11-27 / DB-SRC05 |
+| DB-ENV-07 | 2605 重部署（#12590）后旧 console 角色在 door 回 `mongo: no documents`，需要重新建角（pid 仍递增）。con.py 的身份参数要分成两个 argv（`--pid 267991`），写成 `--pid=267991` 会吞掉第一条命令 | 战报解码器需在 game 模块内编译：临时放 cmd/ 下 go build 到 /tmp 后立即删除源码 | 已验证 | 2026-11-27 / DB-SRC05 |
