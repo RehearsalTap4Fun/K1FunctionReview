@@ -40,6 +40,8 @@ git clone https://github.com/RehearsalTap4Fun/K1FunctionReview.git
 
 Unity 适配器同样是未绑定的模板，须核验实际源码与当前账号/会话再使用。除本仓库内的 `slg-testcase-generator`、`jira-bug-creator` 外，其他外部 skill 和 CLI/MCP 服务不随仓库打包。
 
+验收结束或中止时，核对本轮临时工作区的磁盘占用。按 [Unity 临时缓存收尾](review-k1-function/references/runtime-artifact-cleanup.md#unity-临时缓存收尾)回收已确认无占用、无依赖的本轮缓存，保留验收证据和必要的复现材料。
+
 ## 本地验证
 
 ```powershell
