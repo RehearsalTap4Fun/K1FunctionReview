@@ -245,7 +245,7 @@ def test_cli_record_auto_sends_and_rerun_keeps_one_message(store, tmp_path, monk
     monkeypatch.syspath_prepend(str(SCRIPTS))
     cli = importlib.import_module('acceptance_progress')
     sent = []
-    monkeypatch.setattr(cli, 'RobotClient', lambda _: lambda p: sent.append(p) or {'outcome': 'sent', 'code': 'OK'})
+    monkeypatch.setattr(cli, 'ProgressSender', lambda _: lambda p: sent.append(p) or {'outcome': 'sent', 'code': 'OK'})
     request = event(tmp_path, status='failed')
     cli.execute('record', request, store.root)
     cli.execute('record', request, store.root)

@@ -1,0 +1,143 @@
+// MCP execute_code method BODY. Derived template; NOT compiled or executed verbatim.
+// No request, click, PopTips, language/clock/Prefs or business-state mutation.
+// Bind every REPLACE value from the current authorized run before arming.
+long expectedPlayerPid = long.Parse("REPLACE_PLAYER_PID");
+int expectedEditorPid = int.Parse("REPLACE_EDITOR_PROCESS_PID");
+string expectedUid = "REPLACE_REAL_PACKET_UID";
+string expectedProjectPath = @"REPLACE_ABSOLUTE_UNITY_PROJECT_PATH";
+string output = @"REPLACE_ABSOLUTE_UNIQUE_OUTPUT_DIRECTORY";
+string runKey = "REPLACE_UNIQUE_RUN_KEY";
+int expectedErrorCode = 239309;
+double timeoutSeconds = 40;
+double[] offsets = new double[] { 0.2, 0.5, 1.0 };
+if (expectedPlayerPid <= 0 || expectedEditorPid <= 0 ||
+    expectedUid.StartsWith("REPLACE") || expectedProjectPath.StartsWith("REPLACE") ||
+    output.StartsWith("REPLACE") || runKey.StartsWith("REPLACE") ||
+    string.IsNullOrWhiteSpace(expectedUid) || string.IsNullOrWhiteSpace(runKey) ||
+    !System.IO.Path.IsPathRooted(expectedProjectPath) || !System.IO.Path.IsPathRooted(output))
+    throw new System.InvalidOperationException("Bind all current-run parameters");
+var actualProject = System.IO.Path.GetFullPath(System.IO.Path.GetDirectoryName(UnityEngine.Application.dataPath));
+var boundProject = System.IO.Path.GetFullPath(expectedProjectPath);
+if (!string.Equals(actualProject.TrimEnd('/', '\\'), boundProject.TrimEnd('/', '\\'),
+    System.StringComparison.OrdinalIgnoreCase) ||
+    System.Diagnostics.Process.GetCurrentProcess().Id != expectedEditorPid ||
+    Logic.LPlayer.I.PlayerID != expectedPlayerPid || !UnityEditor.EditorApplication.isPlaying)
+    throw new System.InvalidOperationException("Current project/process/player/Play guard failed");
+if (System.AppDomain.CurrentDomain.GetData(runKey + ":cleanup") != null)
+    throw new System.InvalidOperationException("Run key already used; choose a new key");
+if (System.IO.Directory.Exists(output))
+    throw new System.InvalidOperationException("Use a fresh output directory; never overwrite prior evidence");
+System.IO.Directory.CreateDirectory(output);
+var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+var sf = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+object owner = new object();
+double armedAt = UnityEditor.EditorApplication.timeSinceStartup;
+double ackAt = -1;
+bool done = false;
+bool messageUnregistered = false;
+bool updateDetached = false;
+int next = 0;
+int pending = 0;
+string stopReason = "manual_cleanup";
+UnityEditor.EditorApplication.CallbackFunction tick = null;
+System.Action<string> writeLifecycle = file => {
+    var state = new {
+        utc = System.DateTime.UtcNow.ToString("o"), runKey, done, stopReason,
+        ackObserved = ackAt >= 0, completedSlots = next, pendingCaptures = pending,
+        messageUnregistered, updateDetached, settled = done && pending == 0
+    };
+    System.AppDomain.CurrentDomain.SetData(runKey + ":status", state);
+    try { System.IO.File.WriteAllText(System.IO.Path.Combine(output, file), Newtonsoft.Json.JsonConvert.SerializeObject(state, Newtonsoft.Json.Formatting.Indented)); }
+    catch (System.Exception ex) { System.AppDomain.CurrentDomain.SetData(runKey + ":writeError", ex.GetType().FullName); }
+};
+System.Action cleanup = () => {
+    if (done) return;
+    done = true;
+    try { Common.MessageMgr.UnregisterMsg<cspb.ReceiveRedPacketAck>(owner); messageUnregistered = true; }
+    finally {
+        UnityEditor.EditorApplication.update -= tick;
+        updateDetached = true;
+        System.AppDomain.CurrentDomain.SetData(runKey + ":done", true);
+        writeLifecycle("observer-cleanup.json");
+    }
+};
+System.Func<object> snapshot = () => {
+    // Read the existing instance field. Never use the UIInstance getter that may create UI.
+    var fui = typeof(UI.FloatTips).GetField("m_UIInstance", sf).GetValue(null) as UI.UIFloatTips;
+    var tip = fui == null ? null : typeof(UI.UIFloatTips).GetField("mCurSingleTip", bf).GetValue(fui) as UI.UISingleFloatTips;
+    var texts = new System.Collections.Generic.List<object>();
+    if (tip != null && tip.gameObject != null) {
+        foreach (var t in tip.gameObject.GetComponentsInChildren<UnityEngine.UI.Text>(true)) {
+            var path = t.name;
+            var parent = t.transform.parent;
+            while (parent != null) { path = parent.name + "/" + path; parent = parent.parent; }
+            texts.Add(new { path, type = t.GetType().FullName, text = t.text,
+                active = t.gameObject.activeInHierarchy, enabled = t.enabled, colorAlpha = t.color.a });
+        }
+    }
+    return new {
+        utc = System.DateTime.UtcNow.ToString("o"), editorTime = UnityEditor.EditorApplication.timeSinceStartup,
+        elapsedFromAck = ackAt < 0 ? -1 : UnityEditor.EditorApplication.timeSinceStartup - ackAt,
+        frame = UnityEngine.Time.frameCount, currentTipExists = tip != null,
+        rawMessage = tip == null || tip.GetMsg() == null ? null : tip.GetMsg().Str,
+        actionEnded = tip == null ? (bool?)null : tip.IsActionEnd(), texts,
+        receivePanels = UnityEngine.Object.FindObjectsOfType<RedEnvelope.RedEnvelopeReceiveUI>().Length,
+        detailPanels = UnityEngine.Object.FindObjectsOfType<RedEnvelope.RedEnvelopeDetailUI>().Length
+    };
+};
+Common.MessageMgr.RegisterMsg<cspb.ReceiveRedPacketAck>(owner, ack => {
+    if (done || ackAt >= 0 || Logic.LPlayer.I.PlayerID != expectedPlayerPid ||
+        ack.RedPacketId != expectedUid || (int)ack.ErrCode != expectedErrorCode) return;
+    try {
+        ackAt = UnityEditor.EditorApplication.timeSinceStartup;
+        // Serialize in the real callback immediately; do not retain a mutable Ack as a snapshot.
+        System.IO.File.WriteAllText(System.IO.Path.Combine(output, "real-ack.json"),
+            Newtonsoft.Json.JsonConvert.SerializeObject(new {
+                utc = System.DateTime.UtcNow.ToString("o"), editorTime = ackAt, frame = UnityEngine.Time.frameCount,
+                expectedPlayerPid, expectedUid, receivedUid = ack.RedPacketId, errCode = (int)ack.ErrCode,
+                rewards = ack.Rewards, bigReward = ack.BigReward,
+                source = "real Common.MessageMgr ReceiveRedPacketAck callback"
+            }, Newtonsoft.Json.Formatting.Indented));
+    } catch { stopReason = "ack_observer_exception"; cleanup(); throw; }
+});
+tick = () => {
+    if (done) return;
+    try {
+        if (!UnityEditor.EditorApplication.isPlaying || Logic.LPlayer.I.PlayerID != expectedPlayerPid ||
+            UnityEditor.EditorApplication.timeSinceStartup - armedAt > timeoutSeconds) {
+            stopReason = "timeout_play_stopped_or_player_changed"; cleanup(); return;
+        }
+        if (ackAt < 0 || next >= offsets.Length) {
+            if (next >= offsets.Length && pending == 0) { stopReason = "completed"; cleanup(); }
+            return;
+        }
+        double elapsed = UnityEditor.EditorApplication.timeSinceStartup - ackAt;
+        if (elapsed < offsets[next]) return;
+        int slot = next++;
+        string stem = "ack-plus-" + ((int)(offsets[slot] * 1000)).ToString() + "ms";
+        System.IO.File.WriteAllText(System.IO.Path.Combine(output, stem + "-scheduled.json"),
+            Newtonsoft.Json.JsonConvert.SerializeObject(new { requestedOffset = offsets[slot], actualScheduledElapsed = elapsed, data = snapshot() }, Newtonsoft.Json.Formatting.Indented));
+        pending++;
+        // Dependency must be rechecked in the bound Unity/MCP package before use.
+        // Its own hidden capture helper completes asynchronously and destroys itself.
+        MCPForUnity.Runtime.Helpers.ScreenshotCapturer.Begin(1, tex => {
+            try {
+                if (tex != null) System.IO.File.WriteAllBytes(System.IO.Path.Combine(output, stem + ".png"), UnityEngine.ImageConversion.EncodeToPNG(tex));
+                System.IO.File.WriteAllText(System.IO.Path.Combine(output, stem + "-frame.json"),
+                    Newtonsoft.Json.JsonConvert.SerializeObject(new {
+                        requestedOffset = offsets[slot], imageExists = tex != null,
+                        width = tex == null ? 0 : tex.width, height = tex == null ? 0 : tex.height, data = snapshot()
+                    }, Newtonsoft.Json.Formatting.Indented));
+            } finally {
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+                pending--;
+                if (done && pending == 0) writeLifecycle("observer-settled.json");
+            }
+        });
+    } catch { stopReason = "tick_or_capture_schedule_exception"; cleanup(); throw; }
+};
+System.AppDomain.CurrentDomain.SetData(runKey + ":cleanup", cleanup);
+System.AppDomain.CurrentDomain.SetData(runKey + ":done", false);
+UnityEditor.EditorApplication.update += tick;
+writeLifecycle("observer-armed.json");
+return new { observerArmed = true, passiveOnly = true, expectedPlayerPid, expectedUid, output, runKey };

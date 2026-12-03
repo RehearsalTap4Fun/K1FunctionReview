@@ -181,3 +181,89 @@ def test_rate_limit_honors_provider_retry_after(robot):
 def test_invalid_retry_after_does_not_remove_rate_limit_wait(robot, value, want):
     module, _ = robot
     assert module.retry_after(value) == want
+
+
+
+def numbered_payload():
+    data = payload()
+    data['markdown']['text'] += '\n\n播报编号：0123456789ab-1'
+    return data
+
+
+def test_progress_sender_prefers_logged_in_user_and_uses_stable_send_key(robot):
+    module, config = robot
+    settings = json.loads(config.read_text(encoding='utf-8'))
+    settings.update(openConversationId='cid-test', webhook='')
+    config.write_text(json.dumps(settings), encoding='utf-8')
+    calls = []
+
+    def run(args):
+        calls.append(args)
+        if args[:2] == ['auth', 'status']:
+            return {'success': True, 'authenticated': True}
+        return {'ok': True, 'sendReceipt': {'openTaskId': 'task-test'}}
+
+    client = module.ProgressSender(config, runner=run)
+    data = numbered_payload()
+    data['at']['atUserIds'] = ['user-1']
+    data['markdown']['text'] += '\n\n**负责人**：@user-1'
+    result = client.send(data, {'resolved': [{'userId': 'user-1', 'openDingTalkId': 'member-1'}]})
+    assert result == {'outcome': 'accepted', 'code': 'DWS_USER_ACCEPTED'}
+    assert calls[0] == ['auth', 'status', '--readonly']
+    args = calls[1]
+    assert args[:4] == ['chat', '+messages-send', '--as', 'user']
+    assert args[args.index('--chat-id') + 1] == 'cid-test'
+    assert args[args.index('--idempotency-key') + 1] == 'k1-progress-0123456789ab-1'
+    assert args[args.index('--at-open-dingtalk-ids') + 1] == 'member-1'
+    assert '<@member-1>' in args[args.index('--markdown') + 1]
+
+
+@pytest.mark.parametrize('binary_missing', [False, True])
+def test_progress_sender_uses_webhook_without_login(robot, binary_missing):
+    module, config = robot
+
+    def run(args):
+        assert args == ['auth', 'status', '--readonly']
+        if binary_missing:
+            raise FileNotFoundError()
+        return {'success': True, 'authenticated': False}
+
+    class Webhook:
+        def open(self, request, timeout):
+            assert request.get_method() == 'POST'
+            return io.BytesIO(b'{"errcode":0}')
+
+    client = module.ProgressSender(config, runner=run)
+    client.opener = Webhook()
+    assert client.send(numbered_payload(), {}) == {'outcome': 'accepted', 'code': 'API_0'}
+
+
+def test_progress_sender_never_falls_back_after_ambiguous_user_send(robot):
+    module, config = robot
+    data = json.loads(config.read_text(encoding='utf-8'))
+    data['openConversationId'] = 'cid-test'
+    config.write_text(json.dumps(data), encoding='utf-8')
+
+    def run(args):
+        if args[:2] == ['auth', 'status']:
+            return {'success': True, 'authenticated': True}
+        raise subprocess.TimeoutExpired(args, 15)
+
+    class UnusedWebhook:
+        def open(self, *_args, **_kwargs):
+            pytest.fail('ambiguous DWS submission cannot be sent a second time')
+
+    client = module.ProgressSender(config, runner=run)
+    client.opener = UnusedWebhook()
+    assert client.send(numbered_payload(), {}) == {'outcome': 'unknown', 'code': 'DWS_USER_DELIVERY_UNKNOWN'}
+
+
+def test_progress_sender_requires_definite_logged_out_state_before_webhook(robot):
+    module, config = robot
+
+    def run(args):
+        assert args == ['auth', 'status', '--readonly']
+        return {'success': False, 'authenticated': False}
+
+    client = module.ProgressSender(config, runner=run)
+    assert client.send(numbered_payload(), {}) == {'outcome': 'retry', 'code': 'DWS_AUTH_UNVERIFIED'}

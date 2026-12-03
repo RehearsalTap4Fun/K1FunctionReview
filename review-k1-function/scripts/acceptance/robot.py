@@ -1,4 +1,4 @@
-"""DingTalk custom webhook transport. Never return credentials or raw errors."""
+"""DingTalk acceptance notifications and group delivery confirmation."""
 import json
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -7,13 +7,14 @@ import os
 from pathlib import Path
 import re
 import socket
+import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 from .core import WorkflowError, read_json, require
-from .owners import OwnerResolver, USER_ID
+from .owners import OwnerResolver, USER_ID, dws_output
 
 
 BROADCAST_NUMBER = re.compile(r'播报编号[：:]\s*([a-f0-9]{12}-[0-9]+)(?![0-9])')
@@ -48,13 +49,19 @@ def retry_after(value):
 
 
 class RobotClient:
-    def __init__(self, config_path=None):
+    def __init__(self, config_path=None, *, require_webhook=True):
         try:
             self.config = read_json(config_path or default_config())
         except (OSError, ValueError, UnicodeError):
             raise WorkflowError('ROBOT_CONFIG_UNAVAILABLE') from None
         require(isinstance(self.config, dict) and self.config.get('schemaVersion') == 1, 'ROBOT_CONFIG_INVALID')
         require(self.config.get('keyword') == '进度播报' and self.config.get('groupName'), 'ROBOT_CONFIG_INVALID')
+        if require_webhook:
+            self.validate_webhook()
+        self.opener = urllib.request.build_opener(NoRedirect())
+        self.owner_resolver = OwnerResolver(self.config)
+
+    def validate_webhook(self):
         try:
             parsed = urllib.parse.urlsplit(self.config.get('webhook', ''))
             query = urllib.parse.parse_qs(parsed.query, strict_parsing=True)
@@ -65,19 +72,21 @@ class RobotClient:
         except (ValueError, TypeError):
             valid = False
         require(valid, 'ROBOT_WEBHOOK_INVALID')
-        self.opener = urllib.request.build_opener(NoRedirect())
-        self.owner_resolver = OwnerResolver(self.config)
 
     def check(self):
         return {'configured': True, 'groupName': self.config['groupName'], 'keyword': self.config['keyword']}
 
-    def __call__(self, payload):
+    @staticmethod
+    def validate_payload(payload):
         at = payload.get('at', {})
         ids = at.get('atUserIds', [])
         require('进度播报' in payload['markdown']['text'] and at.get('isAtAll') is False
                 and set(at) <= {'isAtAll', 'atUserIds'} and isinstance(ids, list)
                 and all(isinstance(uid, str) and USER_ID.fullmatch(uid) for uid in ids), 'ROBOT_MESSAGE_INVALID')
         require(not ids or '整轮验收汇总' not in payload['markdown']['title'], 'SUMMARY_MUST_NOT_MENTION')
+
+    def __call__(self, payload):
+        self.validate_payload(payload)
         request = urllib.request.Request(self.config['webhook'],
                                          data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
                                          headers={'Content-Type': 'application/json; charset=utf-8'}, method='POST')
@@ -128,3 +137,71 @@ class RobotClient:
                         and message_id and message.get('createTime')):
                     return {'messageId': message_id, 'createdAt': message['createTime']}
         return None
+
+
+OPEN_DINGTALK_ID = re.compile(r'[A-Za-z0-9_+/=-]{1,256}')
+OWNER_LINE = re.compile(r'^\*\*负责人\*\*：[^\n]*$', re.M)
+
+
+class ProgressSender(RobotClient):
+    def __init__(self, config_path=None, runner=dws_output):
+        super().__init__(config_path, require_webhook=False)
+        self.runner = runner
+
+    def transport(self):
+        try:
+            auth = self.runner(['auth', 'status', '--readonly'])
+        except FileNotFoundError:
+            auth = {'success': True, 'authenticated': False}
+        except (OSError, ValueError, subprocess.SubprocessError):
+            raise WorkflowError('DWS_AUTH_UNVERIFIED') from None
+        require(auth.get('success') is True, 'DWS_AUTH_UNVERIFIED')
+        if auth.get('authenticated') is True:
+            return 'dws_user'
+        require(auth.get('authenticated') is False, 'DWS_AUTH_UNVERIFIED')
+        self.validate_webhook()
+        return 'webhook'
+
+    def check(self):
+        return {**super().check(), 'transport': self.transport()}
+
+    def send(self, payload, mention_resolution):
+        try:
+            transport = self.transport()
+        except WorkflowError as error:
+            return {'outcome': 'retry', 'code': error.code}
+        if transport == 'webhook':
+            return super().__call__(payload)
+
+        self.validate_payload(payload)
+        body = payload['markdown']['text']
+        number = broadcast_number(body)
+        if not number:
+            return {'outcome': 'retry', 'code': 'DWS_BROADCAST_NUMBER_REQUIRED'}
+        try:
+            group_id = self.owner_resolver.resolve_group_id()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return {'outcome': 'retry', 'code': 'DWS_GROUP_UNAVAILABLE'}
+
+        args = ['chat', '+messages-send', '--as', 'user', '--chat-id', group_id,
+                '--title', payload['markdown']['title'], '--idempotency-key', 'k1-progress-' + number,
+                '--yes']
+        user_ids = set(payload['at'].get('atUserIds', []))
+        mentions = list(dict.fromkeys(
+            entry['openDingTalkId'] for entry in (mention_resolution or {}).get('resolved', [])
+            if entry.get('userId') in user_ids and isinstance(entry.get('openDingTalkId'), str)
+            and OPEN_DINGTALK_ID.fullmatch(entry['openDingTalkId'])
+        ))
+        if mentions:
+            body = OWNER_LINE.sub('**负责人**：' + ' '.join('<@' + oid + '>' for oid in mentions), body)
+            args.extend(['--at-open-dingtalk-ids', ','.join(mentions)])
+        elif user_ids:
+            body = OWNER_LINE.sub('**未能定向提醒**：负责人身份未核实', body)
+
+        try:
+            receipt = self.runner([*args, '--markdown', body])
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return {'outcome': 'unknown', 'code': 'DWS_USER_DELIVERY_UNKNOWN'}
+        if receipt.get('ok') is True and (receipt.get('sendReceipt') or {}).get('openTaskId'):
+            return {'outcome': 'accepted', 'code': 'DWS_USER_ACCEPTED'}
+        return {'outcome': 'unknown', 'code': 'DWS_USER_DELIVERY_UNKNOWN'}

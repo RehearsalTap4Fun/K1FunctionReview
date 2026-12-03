@@ -1,0 +1,25 @@
+# 未上阵英雄装备与武器红点
+
+601 / NK-10923 / Unity版本日标题范围验收。客户端534ebaa4bc9e218459a5ed22b887a62922376ae0，服务端343e9994b9854e5777a2e7ac08ec4f2576d60ab5，正式配置7fdd86cb6fd7133b9c7a33ab02140060a96c50e0。7条原用例实测通过；原单仅标题，完整需求待确认。历史结论不替代新轮验证。
+
+## 环境与最小前置
+
+正常新英雄路由依赖349，护甲依赖353及真实等级门槛。单纯发护甲或本地强开不能替代服务端HeroArmorAllNtf/HasAllData。本轮在用户明确授权的独占测试GS上使用现成changeswitch349/353 on，再正常重登，真实SwitchOpenNtf和护甲全量数据到齐；没有改正式配置或生成文件。测试后两项恢复原off并正常重登，不声明自然灰度已覆盖。
+
+已有301适配兵种2武器5101。正式Item20040180×1需正常背包使用才生成武器dbid，不把grant当已生成。护甲101/201作强化/替换对照；新增橙501仅用armorlv设20/tier0、升阶石1100149×10构成合法首阶条件，PromoteCost2=0；502保持未穿，作为底部手套空槽有候选的对照。不点击真实强化或晋升。第二英雄302只在副将上下阵需要时新增，AddD2Hero可能自动填入空主将队，必须实读并在收尾正常恢复。
+
+## 正常操作与证据
+
+从UIHeroListHelper正常路由及真实卡片进入新详情。编队空位仍可正常使用forceLegacyList的选将层，不因此把业务详情验成旧版。逐一等待LineupBuildHeroAck/RemoveAck、DeputyHeroAck及LineupsNtf/实际副将映射，不能只看弹窗关闭。临时副将属性11609只加本次实际delta并在同会话精确恢复；不用resetprop清整块。
+
+UIHeroDetailWnd读取实际武器槽m_RedDot和HeroDetailArmorSlotView.m_RedDot；装备详情三按钮是BaseBtnWidget.redWidget.rootObj（子名Red），只扫RedDot会漏掉。底部空槽RedDot与绿色UpArrow分开：本需求屏蔽红点，绿色养成箭头保留不是同一断言。列表角标是现有Public.HeroNewWidgetBinder.Widget所持HeroHalfWidget.m_ArmorUpgradeHint，不调用会新建wrapper的GetOrBind方法。左右切换红点还包含独立升星/觉醒/等级提示，需区分来源。
+
+已验证未上阵阴性、正常主将/副将阳性、撤下及重登后清除；同场景有候选的槽仍亮，排除把全部红点关掉的假通过。正常穿唯一武器后对应槽不亮，无更优头盔时头槽不亮；恢复353off重登后全量未到/未解锁时槽正常隐藏且不误亮。
+
+正常武器选择为UIHeroDetailWnd武器槽→UIHeroWeaponSelectWnd→真实EquipItem/Item；首次点未穿dbid直接穿，重复点已穿会卸，必须先读实际heroCfgID。正常穿/脱以Ack、库存归属和重登确认，不直接调用Req或私有回调。
+
+## 恢复与留存
+
+正常撤下本轮主将/副将及GM自动上阵的新英雄、正常脱下新测试武器/护甲，原空编队/穿戴恢复；观察器按owner解绑、临时属性归原值、原中文及偏好保持。新增英雄与测试资产按当轮授权留存。服务端持久化字段是player.hero_armor_mgr.armors，不能把无下划线错误路径的默认空数组当真实丢装备。
+
+2026-11-12：新增档案与解阻方法。个人环境、订单、角色ID、临时证据和凭据不随共享Skill发布；未提交或推送中间产物。

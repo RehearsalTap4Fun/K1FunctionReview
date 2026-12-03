@@ -101,6 +101,7 @@
 10. 按更新后文档顺序为所有需求赋值，建立用例—需求—证据双向矩阵；逐条给出前置工作流交接问题的核查结论。
 11. 调用 `review_rule_matcher.py`，传入 `k1-review-rules.json`、当前结果和 collector 原始冻结输出。按仓库角色、需求已映射路径和需求信号叠加命中规则，为每个 selected checkId 完成一条 reviewChecks 审计记录。
 12. 再次状态快照，核对原文档未在交接后漂移，计算只读合同和工作区变化，更新实际耗时。为代码证据保留完整行原文 snippet，以 --evidence-manifest 传入同一冻结 manifest，以 --git-evidence 传入 collector 输出。renderer 校验 alignment、文档/用例版本、规则与代码定位后发布三份报告。源文档漂移时先重新对齐受影响内容，不以旧用例发布新版本结论。
+13. 回读报告及交接材料，按[任务收尾规则](runtime-artifact-cleanup.md#按任务收尾)删除本次预检已无依赖的临时文件，核对结果后完成任务。
 
 ## 6. 需求驱动的证据边界
 

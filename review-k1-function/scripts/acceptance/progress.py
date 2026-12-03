@@ -307,6 +307,7 @@ class ProgressStore:
         """
         require(type(limit) is int and 1 <= limit <= 5, 'SEND_LIMIT_INVALID')
         confirm = getattr(sender, 'confirm_delivery', None)
+        send = getattr(sender, 'send', None)
         checked = set()
         with locked(self.root, 'sender.lock', timeout=0):
             with locked(self.root):
@@ -362,10 +363,11 @@ class ProgressStore:
                             continue
                     entry.update(delivery='sending', attempts=entry['attempts'] + 1, attemptedAt=current)
                     sequence, payload = entry['sequence'], deepcopy(entry['payload'])
+                    mentions = deepcopy(entry.get('mentionResolution'))
                     data['attemptTimes'] = recent + [current]
                     atomic_json(self.path, data)  # Durable before network side effects.
                 try:
-                    response = sender(payload)
+                    response = send(payload, mentions) if callable(send) else sender(payload)
                     if not isinstance(response, dict) or response.get('outcome') not in {'accepted', 'sent', 'retry', 'unknown'}:
                         response = {'outcome': 'unknown', 'code': 'INVALID_DELIVERY_RECEIPT'}
                 except Exception:

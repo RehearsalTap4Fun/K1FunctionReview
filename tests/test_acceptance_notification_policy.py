@@ -104,7 +104,7 @@ def test_cli_round_summary_uses_the_same_durable_sender(store, tmp_path, monkeyp
     for key in 'ABC':
         result(store, tmp_path, key, 'passed')
     sent = []
-    monkeypatch.setattr(cli, 'RobotClient', lambda _: lambda p: sent.append(p) or {'outcome': 'sent', 'code': 'OK'})
+    monkeypatch.setattr(cli, 'ProgressSender', lambda _: lambda p: sent.append(p) or {'outcome': 'sent', 'code': 'OK'})
     request = summary_request(store, tmp_path)
     cli.execute('summarize', request, store.root)
     cli.execute('summarize', request, store.root)

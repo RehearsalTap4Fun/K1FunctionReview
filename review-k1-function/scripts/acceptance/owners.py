@@ -20,7 +20,7 @@ def owner_names(value):
                               for part in re.split(r'[、,，;；\r\n]+', v) if part.strip()))
 
 
-def dws_call(args):
+def dws_output(args):
     binary = os.environ.get('K1_DWS_EXECUTABLE') or shutil.which('dws')
     if not binary:
         local = Path.home() / '.local/bin/dws.exe'
@@ -29,6 +29,11 @@ def dws_call(args):
                             encoding='utf-8', timeout=15, check=True)
     data = json.loads(result.stdout.lstrip('\ufeff'))
     require(isinstance(data, dict), 'OWNER_LOOKUP_UNAVAILABLE')
+    return data
+
+
+def dws_call(args):
+    data = dws_output(args)
     paged_messages = args[:3] == ['chat', 'message', 'list'] and isinstance(data.get('messages'), list)
     require(data.get('success') is True or paged_messages, 'OWNER_LOOKUP_UNAVAILABLE')
     return data
