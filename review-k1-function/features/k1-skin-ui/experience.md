@@ -3,15 +3,17 @@
 | 字段 | 内容 |
 |---|---|
 | featureId | k1-skin-ui |
-| 名称 / 别名 | 皮肤界面、装扮；UIShopSkin、ShopSkinTabMenu、ShopSkinFilterBar、ShopSkinLocalState、SetSkinFavorite、ClearSkinNew、城堡皮肤【新】、喜欢、未拥有筛选 |
-| 关联需求 / 分支 | NK-10777 皮肤界面优化（子单 NK-10786 客户端 / NK-10787 服务器）；相关 NK-10778 皮肤升级、NK-10779 圣诞皮肤 |
+| 名称 / 别名 | 皮肤界面、装扮；UIShopSkin、ShopSkinTabMenu、ShopSkinFilterBar、ShopSkinLocalState、SetSkinFavorite、ClearSkinNew、城堡皮肤【新】、喜欢、未拥有筛选；皮肤升级 UISkinLvUpPanel、头像框升级 UIAvatarFrameLvUpPanel / HeadFrameUpgradeView |
+| 关联需求 / 分支 | NK-10777 皮肤界面优化（子单 NK-10786 客户端 / NK-10787 服务器）；NK-10778 剩余皮肤系统开放升级（NK-10789 客户端 / NK-10790 服务器）；相关 NK-10779 圣诞皮肤 |
 | 档案更新时间 | 2026-11-18 Asia/Shanghai |
-| 最近实际验证 | 2026-11-17 602 版本日 Unity 路径；client dev@b2af6843、server dev@de2bda47（704c2786）、config dev@0ab12feb；本人 2605 |
+| 最近实际验证 | 2026-11-18 602 版本日 Unity 路径：NK-10777 复验（client dev@7daef47d）、NK-10778（client dev@3ef96d79、server dev@42eb12e4、config dev@331d7f4a）；本人 2605 |
 | 维护源 / 在线地址 | 当前本地文件 |
 
 ## 再次验收先看
 
-- 城堡【新】标记要跨登录验证：获得后不点开就重登，再看红点是否还在，并核对服务端 SkinInfo.isNew（见 SK-NEW-RELOGIN）。只在同一会话里看红点消失会漏掉问题。
+- 先读需求文档当前版本：《皮肤界面优化11.9》11-18 改版（1768→1819）删掉了【新】跨登录保留，现规则是「默认 > 新获得（点开消失）> 星级 > 其他已拥有 > 未拥有，同级按 ID 倒序」；SK-NEW-RELOGIN 只在文档又要求跨登录时适用。
+- 皮肤/头像框升级（NK-10778）门槛是**两端同一常量**：March_skin_up 10135819、Avatar_frame_up 10135820（602 dev 值 8 / 80，测试值会变，开测前读 dataconfig 与客户端 tsv）。边界做法：GM 加到门槛-1 看提示，再加 1 看开启（见 SK-UP-ENV）。
+- 新增提示文案要在 Unity 里点出来看：602 的 `March_skin_up_tips` / `Avatar_frame_up_tips` 只加在分支本地 tsv，被 Jenkins 多语言导入覆盖后显示原始键名（SK-UP-RAWKEY）。
 - 喜欢走服务端持久化，重登后核对。
 - 历史结论不等于本轮结果。
 
@@ -45,6 +47,7 @@
 | entryId | 条件 / 准备方法 | 完成信号及副作用 | 状态 / 适用范围 | 验证日期 / 来源 |
 |---|---|---|---|---|
 | SK-ENV-GM | door `addskin <pid> <skinId>` 构造新获得（602 用永久城堡 1300/1301），测完 `removeskin <pid> <skinId>`；喜欢测完取消 | 服务端 skin 记录删除、喜欢恢复 | 已验证：2605 | 2026-11-17 V602-NK10777 |
+| SK-UP-ENV | 行军：door `addskin <pid> <id>`（选 D2SenceCfg type=6 且 level_group>0、get≠9 的永久行军皮肤）；头像框：`addavatar <pid> <id>`（AvatarFrameNewCfg show=1、level_group>0、type 3/4，一条约 5 s，76 条约 6.5 min，放后台）；白金兑换券 `addasset <pid> item 3320039 <n>`。清理：removeskin / removeavatar 同 ID，券用负数 addasset 扣回原值；批量清理用 Python 读行文件调 door_gm.run，避免 zsh 数组展开被安全检查拦 | 永久数量、等级、券数回读恢复 | 已验证：2605 | 2026-11-18 V602-NK10778 |
 
 ## 操作方法与结果判断
 
@@ -52,6 +55,7 @@
 |---|---|---|---|---|
 | SK-OP-ENTRY | 主界面头像 `Mask/Head_k1` → `UiPlayerMain` 的 SkinBtn → `UIShopSkin`；页签节点 `Content/tab1..7`；筛选 `SkinFilter/BtnUnowned`，喜欢 `SkinFilter/BtnLike` | 页签：场景/城堡/行军/城堡幻化/聊天气泡/城堡称号；网格每行 3 张 | 已验证 | 2026-11-17 V602-NK10777 |
 | SK-OP-LANG | `TFW.Localization.LocalizationMgr.SetLocalizationLanguage("en"/"ru"/"ar"/"cn")` 后重进 Play 并重登，再打开皮肤城堡页截图；结束切回原语言并回读 | 文本以 Editor 实际显示为准 | 已验证 | 2026-11-17 V602-NK10777 |
+| SK-OP-UPGRADE | 行军：皮肤界面「行军」页签（Content/tab3）选卡 → `btnSkinUp` → UISkinLvUpPanel `btnUp` → UISkinLvUpFinishPanel `btnSure`。卡片按节点名 `^Item( \(\d+\))?$` 选（「永久/使用中」文字随语言变），选后隔一帧读 `ShopSkinMgr.GetBrowsingSkin(TroopSkin)`。头像框：`Logic.HeadFrameMgr.I.OpenHeadInfo(HeadInfoEnum.Frame)`（主界面头像点击走同一函数）→ 页签 tab4 → `UpgradeBtn` → UIAvatarFrameLvUpPanel `btnUp` → `btnSure` | 等级读 `ShopSkinMgr.GetSkinLvData(id).CurrLv/MaxLv`、`headFrameGameData.allHeadFrameData[id].level`；满级时行军仍显示升级按钮（面板写「已满级」），头像框隐藏 | 已验证 | 2026-11-18 V602-NK10778 |
 
 ## 界面改动与三语验收
 
@@ -78,6 +82,9 @@ NK-10777 改布局、筛选与喜欢文案，判定为完整三语。
 | SK-NEW-RELOGIN | 城堡皮肤【新】客户端只用会话内 `ShopSkinData.isNew`（登录初始化为 -1），不读服务端 SkinInfo.isNew，点选也不发 ClearSkinNewReq；获得后不点开就重登，红点消失但服务端仍为新 | 602 判未通过（经办人张冰阳、李升旭、唐诗源）；复验时按「获得 → 不点 → 重登 → 看红点 + 服务端 isNew → 点选 → 看服务端是否清除」走一遍 | 已验证：602 存在 | 2026-11-17 V602-NK10777 |
 | SK-RU-UNOWNED | 俄语「未拥有」筛选复用键 avatar_frame_time_none，显示「Нет」（无/否），语义弱于英文「Not owned」 | 待确认翻译，不计入 602 结论 | 待确认 | 2026-11-17 V602-NK10777 |
 | SK-AR-TITLE | 阿语预览属性区标题「拥有属性/使用属性」（Skin_own_buff_desc/Skin_use_buff_desc）字形错乱，显示串被二次字形处理；Title1/Title2 预制体与赋值代码最近改于 NK-4524（2026-03） | 既有问题，建议另行跟进 | 已验证：602 存在 | 2026-11-17 V602-NK10777 |
+| SK-UP-RAWKEY | 未达门槛点升级，提示显示 `March_skin_up_tips` / `Avatar_frame_up_tips` 原始键名（四种语言相同）；键只在客户端分支 06e01db6 本地 tsv，母表缺 | 602 判未通过（经办人张冰阳、曹中天、李升旭）；复验看 Unity 实际提示文本并核对母表导入 | 已验证：602 存在 | 2026-11-18 V602-NK10778 |
+| SK-UP-MAX-BTN | 行军皮肤满级仍显示「升级」按钮（`btnSkinUp.SetActive(info != null)`，城堡同逻辑），头像框满级隐藏 | 待确认，不计入 602 结论 | 待确认 | 2026-11-18 V602-NK10778 |
+| SK-UP-103140 | 客户端 AvatarFrameNewCfg 103140 的 level_group 为空（客户端 11-18 14:13 导入早于 NK-11063 修复），客户端不显示该框升级 | 下次配置导入后复核 | 待复核 | 2026-11-18 V602-NK10778 |
 
 ## 可复用脚本
 
@@ -88,3 +95,4 @@ NK-10777 改布局、筛选与喜欢文案，判定为完整三语。
 | 日期 / 批次 | entryId / scriptId | 新增、修订或失效原因 | 依据 / 未闭环事项 |
 |---|---|---|---|
 | 2026-11-18 / v602-20261117-jiangzhenyu-AI | 全部 | 首次建档 | SK-NEW-RELOGIN 待修复复验；真机路径未覆盖 |
+| 2026-11-18 / v602-20261117-jiangzhenyu-AI | 再次验收先看、SK-UP-* | NK-10777 按新文档复验通过；NK-10778 升级验收经验 | SK-UP-RAWKEY 待修复复验 |

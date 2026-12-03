@@ -77,6 +77,13 @@ NK-10994 只改入口显隐，没有新增或修改文案，多语言判定为�
 
 | entryId | 现象 / 易漏场景 | 结论边界 / 下次动作 / 替代条目 | 状态 / 适用范围 | 验证日期 / 来源 |
 |---|---|---|---|---|
+| HT-STUNT-603-ENV | 秘宝二期（特技秘宝）验收前置：随机箱道具 3320277（背包「特殊」页使用，一次可开多个，直接生成实例）；升级材料秘宝精粹 1100180、进阶材料星芒核心 1100181（常量 10135814/10135815 的 Effects 列，不看 Val）；GM `addstunt <pid> <600003~600012>`、`stuntlv`、`stuntpromote`、`liststunt`。第五槽只在新版英雄详情（开关 349）→ 秘宝 → FifthSlot。出征快照只取穿戴在编队主将身上的秘宝：先查 LineUpData 第 0 队主将 ModelId，再从「英雄→编队→点卡片」进该英雄详情装备（英雄详情左右箭头翻到指定英雄可能要上百次）。 | 已验证 | 2026-11-25 V603-秘宝二期 |
+| HT-STUNT-603-REPORT | 打野战报「详情」里有「特技秘宝」段（名称/次数/总值）。救护（开战节点）打 1~2 级野怪必触发，适合证明战报；整队等追击节点在一回合清场时不出现。打野先用「搜索」找 1 级怪，否则 NewTroopAck=ErrCodeAtkTargetLevelNotEnough(7066)。 | 已验证 | 2026-11-25 V603-秘宝二期 |
+| HT-STUNT-603-AUTOMATION | 进阶成功结果是模态弹窗，必须点 Result/Continue 再进阶；自动化在弹窗后面继续点「进阶」会排队多个结果弹窗、显示首次数据，属测试操作问题不是缺陷。 | 已验证 | 2026-11-25 V603-秘宝二期 |
+| HT-STUNT-603-FINDINGS | 603 未通过点（供复验）：①随机箱 item_name/desc_3320277 母表缺；②TreasureStunt_Info_910003~910012 母表仅中文。11-25 14:05 复验：①中英已补、俄阿仍缺；②英俄阿均显示原始键（俄阿不再回退英文）。仍待确认：战报缺星角/回合、配置 10 件非 12 件、母表措辞「回复战力」与文档「伤兵回战」不同。 | 结论限 603 dev 2073948e/354802d3/1395ed99 | 2026-11-25 V603-秘宝二期 |
+| HT-STUNT-RULE-LEVEL | **需求已调整（2026-11-25 用户确认）**：特技秘宝进阶效果不受等级重置影响；生效节点只取已进阶次数（gdconf.TreasureStuntActiveNode、mtreasurestunt.WornSnapshot、客户端 TreasureStuntGrowth.ActiveNode 均与等级无关），重置到 Lv.1 仍按已进阶节点生效属预期。原文档 v3.0.2 第 23/75/78/81 行「首角 Lv.20 生效、重置后用初始 0 星 0 角效果、效果旁说明恢复等级」已过时，原文尚未改写。 | 已确认 | 2026-11-25 V603-秘宝二期 |
+| HT-I18N-MASTER-CHECK | Unity Editor 文案来自 Google Sheet 母表：`I18NBootStrap.LoadGoogleSheet` 每次进 Play 实时下载 CSV（`IsGoogleSheetI18N=True`，不读本地 tsv、无缓存），切语言后重进 Play 即为最新。可直接 GET 同一 URL（client `Assets/k1/Script/Logo/BootStrap/I18NBootStrap.cs` 的 fileId，gid=0，约 40MB，列名 ID/简体中文/英文/俄語/阿拉伯）按键核对各语言是否有值，再用界面截图确认。Jenkins tsv 是母表快照，可作为提示，不能替代 Unity 判定。 | 已验证 | 2026-11-25 V603-秘宝二期复验 |
+| HT-BOX-ICON | 随机箱 3320277 图标看 ItemCfg `C_STR_standard_icon`（603 起 UI_Item_Props_Chest34）；`C_INT_icon=165000004`/`display_key=164000015` 是 87 个新道具共用的占位（英雄卡/金币图），只有 ItemServerDataWidget 会优先旧字段，背包 ItemNewWidget 与奖励预览 RewardItemUI 只用 StandardIcon。dataconfig 改图后要等客户端 Jenkins 导表提交（ItemCfg.tsv/.bytes）进 dev 才生效，Unity 需刷新/重启导入。复验：背包「特殊」页（中文格子顺序 x1 第 2 个是随机箱，阿语镜像后是第 1 个、计数文本为 1x），读格子 Image.sprite.name；战功商店预览 = 破碎大陆3（FracturedLands3 content 8502）`DeepUI.UIActivityFracturedLands3Reward`，活动中心无入口时可直接 ShowPanel 补证渲染。 | 已验证 | 2026-11-25 V603-49 |
 | HT-OLD-UI | 本人 dev 服不在开关 349 范围内时，只能看到旧版英雄界面，容易误判「秘宝入口不显示」 | 先确认实际走的是哪套英雄界面 | 已验证 | 2026-11-17 V602-NK10994 |
 
 ## 可复用脚本
@@ -90,3 +97,6 @@ NK-10994 只改入口显隐，没有新增或修改文案，多语言判定为�
 | 日期 / 批次 | entryId / scriptId | 新增、修订或失效原因 | 依据 / 未闭环事项 |
 |---|---|---|---|
 | 2026-11-18 / v602-20261117-jiangzhenyu-AI | 全部 | 首次建档 | 真机路径未覆盖 |
+| 2026-11-25 / v603-20261124-jiangzhenyu-AI | HT-STUNT-603-* | 新增秘宝二期环境、战报、自动化注意与未通过点 | 603 行 42 未通过；真机未覆盖；文档确认标记仍 needs_review（本轮未做预检确认） |
+| 2026-11-25 / v603-20261124-jiangzhenyu-AI 复验 | HT-STUNT-603-FINDINGS、HT-STUNT-RULE-LEVEL、HT-I18N-MASTER-CHECK | 撤回「等级无关」缺陷（需求调整）；补 42 本地化复验结果与母表直查方法 | 复验仍未通过；原文档 v3.0.2 等级生效规则过时，待用户决定是否回写 |
+| 2026-11-25 / v603-20261124-jiangzhenyu-AI 复验 49 | HT-BOX-ICON | 新增随机箱图标字段与复验入口 | 49 Unity 复验通过 |

@@ -4,6 +4,12 @@
 
 | featureId | 功能 | 别名 / 搜索词 | 关联需求 / 历史分支 | 历史证据范围 | 档案 | 更新日期 |
 |---|---|---|---|---|---|---|
+| k1-knight-badge | 骑士徽章批量升级 | 勋章、Badge、BadgePop、KnightBadgeUpgradeReq、升级N次 | NK-10979 / dev | 603 Unity 通过：单升/批量一请求/置灰/上限/切换/连点/999 上限/三语 | [骑士徽章档案](k1-knight-badge/experience.md) | 2026-11-25 |
+| k1-royal-treasure-chest | 皇室宝箱（十分支） | RoyalTreasureChest、十分支、TABLE_CONFIG_10 | NK-11123 / dev | 603 Unity（2962）通过：页签切换后入口动画持续播放；十分支建服/建号方法 | [皇室宝箱档案](k1-royal-treasure-chest/experience.md) | 2026-11-25 |
+| k1-dragon-breed | 巨龙培育 / 守护龙 | DPetBreed、幼龙、Whelp、兵种重塑、龙裔重塑、TroopReroll、龙巢、守护龙特性、战斗机制特性、契约伤害 | NK-11040、NK-11081 / dev_NK-11040 | 2026-11-24 r9：第 2 点六种战斗机制特性（连击/暴击/闪避/增伤/反击/克制）5/6 通过——显示、刻印、编队快照、console 实战战报、部队战力；英俄阿译文未填阻塞 | [巨龙培育档案](k1-dragon-breed/experience.md) | 2026-11-24 |
+| k1-dragon-nest-guard | 龙巢守卫 | 龙巢宝库、DragonNestGuard、dng、宝箱钥匙、开箱上限 | NK-11074 / dev | 602 Unity：周开箱上限 47（40+7）、整笔拒绝、兑换仍 40；开箱弹窗/行军/GM 造场方法 | [龙巢守卫档案](k1-dragon-nest-guard/experience.md) | 2026-11-19 |
+| k1-city-relocation | 迁城、落城、退盟随机迁城 | CityTeleportManager、IsNeedDownCity、alliance_auto_quit_move、create_test_union | NK-11066 / dev | 602 Unity：低等级在线/离线退盟随机迁城坐标同步；KVK 回本服落城方法 | [迁城档案](k1-city-relocation/experience.md) | 2026-11-19 |
+| k1-dimension-treasure | 次元宝藏 / 次元矿洞 | 完美秘银、MineType3、双倍窗、Dimension_DoubleEffect | NK-11062 / dev | 602 仅静态：结算定时器含双倍折算；运行受 500 亿战力与 12 小时采集阻塞 | [次元宝藏档案](k1-dimension-treasure/experience.md) | 2026-11-19 |
 | k1-giant-snake-phase4 | 巨蛇大作战4期 | 肉鸽塔防4期、Phase4Minion、混合无尽、计次盾 | NK-10652、NK-10657 / dev_NK-10652 | Unity首轮14通过/25失败/46阻塞，18项处理决定已确认；S-07（6c248026）第27至40关通关，满星11,956分结算被247172拒绝，校验表仅1–700，7笔Editor模拟购买与重登清理留证；S-07（96a62eb8）第41关满星12,082分/13:40，同步与结算被247172拒绝、排行只记早期同步（#61）、主动退出后需重登（#68），#63血量成长通过、#65返回提示截断；含无尽监控、bot和探针模板 | [巨蛇四期档案](k1-giant-snake-phase4/experience.md) | 2026-11-11 |
 | k1-gm-auto-occupy | GM 自动占领 | LGmAutoOccupy、王座、禁迁、自动迁城 | dev_NK-9557 / 用户定向修复实测 | Unity真实迁城及107项回归通过；出兵被王战None状态拦截，待整服前置授权 | [自动占领档案](k1-gm-auto-occupy/experience.md) | 2026-11-02 |
 | k1-kvk-sea-world | KVK海底世界 | 王座、KVK4、报名权限、动态赛季开关、独立地图、85模板、匹配隔离、深海遗迹、荒野狩猎 | NK-10712、NK-10714、NK-10707、NK-10715、NK-10735；NK-10886、NK-10887、NK-10888；NK-10924、NK-10993、NK-10947 / dev | 599独立地图和真实归属前置已验证，缺真实85模板；600真实入口及普通成员被服务端拒绝已验证，报名页/权限/三语/生命周期待补，文档needs_review；601 NK-10924搭建真实海世界，「围剿」集结弹窗无遮挡，「加入」需同盟第二账号待补；602 NK-10993恶魔守卫因dev配置FATAL导致battle未启动，阻塞未验；NK-10947 已验证四阵营造场、堡垒出发与抵达上限、简报实点及跨语言重登 | [KVK海世界档案](k1-kvk-sea-world/experience.md) | 2026-12-03 |
