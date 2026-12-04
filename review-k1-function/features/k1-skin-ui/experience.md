@@ -1,6 +1,6 @@
 # 皮肤（装扮）界面：验收经验档案
 
-**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-11-18）：602 Unity未通过：城堡【新】客户端未接服务端，重登丢失；喜欢/筛选/二次进入/三语布局正常；俄语「Нет」、阿语属性标题字形为待确认/既有问题
+**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-12-02）：602：NK-10777 按 11-18 新文档复验通过；NK-10778 未通过（门槛提示显示原始键名），升级/门槛/扣券/满级/重登/三语正常
 
 | 字段 | 内容 |
 |---|---|
@@ -98,3 +98,16 @@ NK-10777 改布局、筛选与喜欢文案，判定为完整三语。
 |---|---|---|---|
 | 2026-11-18 / v602-20261117-jiangzhenyu-AI | 全部 | 首次建档 | SK-NEW-RELOGIN 待修复复验；真机路径未覆盖 |
 | 2026-11-18 / v602-20261117-jiangzhenyu-AI | 再次验收先看、SK-UP-* | NK-10777 按新文档复验通过；NK-10778 升级验收经验 | SK-UP-RAWKEY 待修复复验 |
+
+## 604 版本日增量：外显资源先进包（2026-12-01，森林茶会 NK-11056/11060/11061）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| SKIN-ASSET-ONLY | 「外显进包」单可能只有资源、暂无配置：茶会车 MarchSkin/ChaHuiChe2026 与 Frame_Spine_148 在 dataconfig dev 无任何引用（AvatarFrameGroupCfg 只到 Frame_Spine_147），游戏内无获取/装备入口。验收改为资源级：AssetDatabase 加载检查丢失脚本/空材质/Shader 支持，再用临时相机 + RenderTexture 离屏渲染（模型取非粒子 Renderer 的包围盒取景，Animation.Sample 采样 idle/move/fight；头像框用 ScreenSpaceCamera Canvas，缩放约 0.45）。脚本见运行目录 tools/preview11056.cs。 | 604，静态帧，粒子需 Simulate |
+| SKIN-NAME-SPACE | 本批战斗特效文件名「Eff_ChaHuiChe2026 _Hit.prefab」中间带空格，同类为 Eff_ShuiGuo_Hit 等；后续接配置按名加载时要核对。 | 604 风险，待经办人确认 |
+
+## 604 第六轮（2026-12-02，NK-11222 守护者城堡清晰度）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| SK-PREVIEW-SELECT | 直接定位某个皮肤预览：`PopupManager.I.ShowPanel<UIShopSkin>(new UIShopSkinData{tabIndex=2, SelectSkinId=<D2SenceCfg Id>})`（tabIndex 1 场景/2 城堡/3 行军…，同游戏内跳转用法）。守护者城堡=1141（VIP18），预览 Castle_Spine_VIP18_UI、图集 CastleSkin/UI/Vip18/CityHall_skin_VIP18。贴图改动可用 atlas.txt 区域尺寸对比和 TextureImporter 平台设置核实是否生效；Editor 目标平台是 StandaloneOSX，Android/iOS 的 ASTC 效果需真机。 | 604 r6 #53 |

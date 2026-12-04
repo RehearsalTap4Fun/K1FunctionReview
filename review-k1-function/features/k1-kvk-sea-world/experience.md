@@ -1,6 +1,6 @@
 # KVK 海底世界：运行环境与验收经验
 
-**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-12-03）：599独立地图和真实归属前置已验证，缺真实85模板；600真实入口及普通成员被服务端拒绝已验证，报名页/权限/三语/生命周期待补，文档needs_review；601 NK-10924搭建真实海世界，「围剿」集结弹窗无遮挡，「加入」需同盟第二账号待补；602 NK-10993恶魔守卫因dev配置FATAL导致battle未启动，阻塞未验；NK-10947 已验证四阵营造场、堡垒出发与抵达上限、简报实点及跨语言重登
+**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-12-03）：599独立地图和真实归属前置已验证，缺真实85模板；600真实入口及普通成员被服务端拒绝已验证，报名页/权限/三语/生命周期待补，文档needs_review；601 NK-10924搭建真实海世界，「围剿」集结弹窗无遮挡，「加入」需同盟第二账号待补；602 NK-10993恶魔守卫因dev配置FATAL导致battle未启动，阻塞未验；604 openkvk 新角色进 KVK4 海世界：NK-11019 特效开关通过，NK-11190 旧赛季英雄可点但服务端拒链未通过；2610 +76h 偏移致邪灵战场受阻；NK-10947 已验证四阵营造场、堡垒出发与抵达上限、简报实点及跨语言重登
 
 | 字段 | 内容 |
 |---|---|
@@ -62,3 +62,24 @@ status=needs_review；本档案没有独立功能PRD确认标记。原599行和�
 | KVK-10947-CAMP | 四阵营可由同号线上服备份恢复到专属内网游戏服，再用四个自控联盟分组匹配。匹配前确定每阵营联盟数。需要观察本盟标识时，应在我方阵营预置第二个联盟。 |
 | KVK-10947-FORT | 用同一联盟的两支队伍分别验证出发和抵达两次上限检查，记录正常行军、堡垒归属和错误码。若加速争夺倒计时，登记加速量；逐条跳过纪事验证已结束事件的分发，自然日程另取证。 |
 | KVK-10947-BRIEF | 绑定隔离工程，正常重登后先关闭优先级更高的活动，再核实简报。用实点领奖前后同一角色读数判断珍珠来源。英、俄等版式问题需保留切语言后自然重登的未缩放原图。 |
+
+## 604版本日Unity增量（2026-11-30，批次 v604-20261130-r1-claude）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| KVK4-ENTRY-OPENKVK-604 | 新角色进海世界整链：GM `create_test_union <pid>` → `openkvk 100004 <pid> <本人battle> 5 4`（回包后用 `kvk_query_apply` 核 tag=4/battleGs/applyStat=3）→ `settrainlv <pid> 101`（KVK 需城堡>100）→ 重登后 LPlayer.kvkTag=4、主界面出现 KVKActvBtn「深海遗迹」→「进入」即 SceneTypeKvk/ShowWorldType=Elemental。openkvk 会在共享 Match 加一条空记录，需用户授权。离开用 `csforceback`。 | 2610 + battle 12611（Jenkins #12630），game 6baf9f73 / config 3c18a3bc |
+| KVK4-OCEAN-FX-TOGGLE | NK-11019 开关在 设置→通用「海底赛季大地图特效」（UISetBase CloseKvk4Effect/Btn，射线点击）。验收读 OceanFog(Clone) 子 Quad active、KvkOceanOverlayCtrl.CloseKvk4CameraFx、全局 `_KvkOceanCausticOff`；关/开即时生效、重登保持。 | 604 Unity 通过 |
+| KVK4-SEASON-HERO-MISMATCH | NK-11190 后赛季英雄界面（HeroUtils.PickOpenedSeasonHeroRows 累加所有已开启行）仍显示 630/631/632 并可点链接（带红点），服务端只认当前窗口 634/635/636，链接旧英雄回 errCode 7713。复验时直接对比两类英雄的 KVKHeroLinkAck。12-28 窗口 637/638 为无译文占位英雄。 | 604 判未通过（待经办人确认规则） |
+| ENV-2610-TIME-OFFSET | 2610 游戏服心跳 timeOffsetSec=273600（+76h，部署前既有），新建 battle 默认 0。依赖 gs 时间设定开战点的战场（如邪灵战场 ebc）会因 battle 时钟落后而一直 NotBtlStage。用 battle 前先比对两端心跳 timeOffsetSec。 | 604 #12 受阻证据 |
+
+## 604 第四轮增量（2026-12-01）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| KVK4-SEASON-HERO-FIXED | NK-11191（c2587b85）赛季英雄页改用 HeroUtils.PickCurrentSeasonHeroRows，只显示当前 StartTime 窗口（11-30 窗口 634/635/636）；R1 的 KVK4-SEASON-HERO-MISMATCH 已关闭（#14 复验通过）。12-28 窗口 637/638 仍 show=0 无译文。 | 604 r4 |
+| KVK4-INMAP-ONLY | 海底世界活动页的「赛季英雄」「领地」「任务」等宫格需在 KVK 地图内才打开（否则飘字「只能在破碎大陆地图中查看」）：活动页底部「进入」→ SceneTypeKvk；返回用「退出」→「确认返回本服？」确定。宫格 ScrollRect 名 ButtonScrollView，上方被滚出可见区时用正向 scrollDelta 拉回顶部（0 深海水晶/1 赛季奖励/2 任务/3 赛季科技/4 领地）。 | 604 r4 |
+| KVK4-SHOP | 「任务」宫格 → UIKVKSeaWorldTask tab3 商店：KvkQuestShopReq/Ack 返回货架，内容 8502 时货架 1003 有 9 件全量展示；购买 KvkQuestShopBuyReq{ItemId}，货币破碎大陆金币 3500001 可 GM addasset。 | 604 r4（#34） |
+| KVK4-RANK-REWARD | 排行页 UIKVKSeaWorldRank 右上 ShopBtn 打开 UIKVKSeaWorldRankReward；分类展开按钮 ExpandBtn（按层级顺序 rclicknth）。NK-11209 未激活节点受控复现：在 inactive 父节点下 AddComponent UIKVKSeaWorldRankRewardItem（Awake 不跑）后调 RefreshData，见 nk11209/inactive-probe.txt。 | 604 r4 |
+| KVK4-SEASON-ALERT | NK-11192：game 开服 1 分钟后与热更 KvkSeasonHeroCfg 后自动检查（日志 `[kvk] season hero alert check ok`）；door `kvkseasonheroalert` 只出报告不推送，带 `push` 会推到 GM 配置中心的钉钉群（勿随意执行）。game 单测要 GOARCH=amd64（vendored gomonkey 不支持 arm64）。 | 604 r5 |
+| KVK4-CHRONICLE-EVENT-ICON | 海底纪事：深海遗迹 → 顶部「海底纪事」→ UIKVKSeaWorldChronicle（GetKVKSeaWorldChronicleAck 真实数据）。日程节点要用 raycast 点（tapxy 坐标），ExecuteHierarchy 直接点 NodeX 不切换详情；当前日才有倒计时，可据此判断是否真的切换。事件图标来自 KVKEventCfg.ShowEvent（≤0 不显示），按纪事 RewardId 聚合。NK-10629 把 5 个泰坦解锁事件 ShowEvent 置 0：16D/01D 不再出现「解锁100级泰坦」，都城/圣地/隘口图标保留；EvaluateTitanChronicle 仍按事件计算。 | 604 r6 #46 通过 |
+| KVK4-UNION-PROP-SYNC | NK-11225（battle wmap）：重部署 battle 12611 后日志 `[kvk] restored union property snapshots` → 向原服发 M2PSyncUnionPropReq（gs 日志 mq from battle）→ battle `OnP2MSyncUnionProp uinon:<id>`；旧镜像首次 openkvk 时报过 1 次 `union property sync route missing`。服务器日志经 `mcporter call k1-mcp.ssh_exec` 读 `docker logs remote-jiangzhenyu-{battle-12611,gs-2610}`。重部署 battle 后两个 KVK 场景扩展数据与联盟快照均恢复、角色可重新「进入」；battle 的时间偏移未单独核对。注意：重启后客户端仍显示海世界但服务端已把角色放回本服地图（出征报 5076），需「退出→进入」重新同步。海世界出征走城堡所在地图，本角色城堡未放在战场，打海怪会 5076。 | 604 r6 #54 |

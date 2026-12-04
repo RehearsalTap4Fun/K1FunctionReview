@@ -1,6 +1,6 @@
 # 次元商店与兑换商店验收经验
 
-**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-11-04）：次元商店最小购买、三语及真实ESC重进闭环；兑换商店历史适配问题和人工完成决定分开保留；11/03仅追加通用截帧/留存方法复核；11/04每日特购5通过2阻塞，118102/VR1与一次Test结算已核，真实ESC/非cross服周期118101待补，完整数值目标待确认
+**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-12-02）：次元商店最小购买、三语及真实ESC重进闭环；兑换商店历史适配问题和人工完成决定分开保留；11/03仅追加通用截帧/留存方法复核；11/04每日特购5通过2阻塞，118102/VR1与一次Test结算已核，真实ESC/非cross服周期118101待补，完整数值目标待确认
 
 featureId：k1-commerce-shops。关联 NK-10651、NK-10644，2026-10-29 Unity 版本日补验。历史结果不能替代本轮验证。
 
@@ -122,3 +122,11 @@ S600-D29：`FunctionPreview/.tmp/k1-600-round-20261103-2128/`，2026-11-04。本
 commerce-dailydeal-cross-server-level：冻结is_cross函数虽然接受p却完全不读取玩家；common.InCrossCycle→gdconf.InCrossActvProgress按服务器开服时间、周期与当前服时间判断。因此当前2914从新本人角色切回SDK已证归属的旧本人角色，不能改变118102/118104为118101/118103，未做无效切号。反向分支真正需要已分配、处于非cross周期的Group10服环境，不得改时钟、开服数据或filter造态。
 
 本次仅补来源核查，无新Unity/付款/奖励动作；原5通过2阻塞保持，运行时间沿原记录，真实ESC仍未测。Jira正文的完整性价比目标仍needs_review。新报告见FunctionPreview/.tmp/k1-600-round-20261103-2128/runtime/600-29/published-filter-correction-20261104-152509；在线待验收回读600-29-result-readback-20261104-152516.json；精确调用链ui-cases/d29-cross-filter-readonly.json。
+
+## 604 第六轮（2026-12-02，NK-11037/NK-11016 聊天气泡兑换）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| SHOP-BUBBLE-EXCHANGE | 入口：主界面「超值活动」SpecialDealButton → 页签栏右翻到「兑换商店」→ 子页签 tab5「聊天气泡」（需横向滚到右侧；ShopSkinMgr.MessageBubbleIsOpen 才显示）。列表 LoopListView，条目 ExchangeChatBubbleItem；确认弹窗 UIShopExchangeChatBubble → 二次确认 Ui_MessageBox「确认消耗99白金兑换券…」→ ExchangShopDoReq{cfgId,typeId=5}，ChatBubbleNtf 新增气泡。券 3320039 可 GM 发。 | 604 r6 |
+| SHOP-BUBBLE-NAME-SWAP | 校验名称时按预览图（ChatBubbleCfg PreviewMine img_00N）对照：100005 山河绘卷=img_004 红色城墙、100006 英灵的呼唤=img_005 蓝色冰晶。604 母表 en/ru 两条译文互换 → #22 未通过；en 另有两条「CHAT BUBBLES」大写不一致。 | 604 r6 #22 未通过 |
+| SHOP-MONTHCARD-606 | NK-11230：普通本服只有 603 月卡礼包，606 只在肉鸽塔防服（custom/10）下发，GM 无直接发月卡命令。受控验证：在 MonthCardMgr.monthCardMap[Common] 按「606 在前」注入生效 606（无礼包）再放回 603，对照旧逻辑（字典首张有服务端数据的卡 + 自身礼包）与 GetCurMonthCardGiftData 回退；把 606 LastReceive 设为当天零点可看到续费按钮；测完删除注入，不点购买。入口：超值活动 → 精英卡（页签顺序会随拥有状态变化）。 | 604 r6 #48（受控数据） |

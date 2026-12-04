@@ -1,13 +1,13 @@
 # 巨蛇大作战4期：验收经验档案
 
-**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-11-11）：Unity首轮14通过/25失败/46阻塞，18项处理决定已确认；S-07（6c248026）第27至40关通关，满星11,956分结算被247172拒绝，校验表仅1–700，7笔Editor模拟购买与重登清理留证；S-07（96a62eb8）第41关满星12,082分/13:40，同步与结算被247172拒绝、排行只记早期同步（#61）、主动退出后需重登（#68），#63血量成长通过、#65返回提示截断；含无尽监控、bot和探针模板
+**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-11-30）：Unity首轮14通过/25失败/46阻塞，18项处理决定已确认；S-07（6c248026）第27至40关通关，满星11,956分结算被247172拒绝，校验表仅1–700，7笔Editor模拟购买与重登清理留证；S-07（96a62eb8）第41关满星12,082分/13:40，同步与结算被247172拒绝、排行只记早期同步（#61）、主动退出后需重登（#68），#63血量成长通过、#65返回提示截断；含无尽监控、bot和探针模板；604 NK-11182 单测通过+无尽关施放后拖动随动，窗口内拖动待人工
 
 | 字段 | 内容 |
 |---|---|
 | featureId | k1-giant-snake-phase4 |
 | 别名 | 肉鸽塔防4期、巨蛇4期、Phase4Minion、混合无尽 |
 | 关联需求 / 分支 | NK-10652、NK-10657 / dev_NK-10652 |
-| 更新时间 | 2026-11-12，Asia/Shanghai |
+| 更新时间 | 2026-11-27，Asia/Shanghai |
 | 最近实际验证 | S-05（2026-11-06～11-09，X15移植后：client 7f1b8308/config de1bdd70/server 2605@e4fe5ba3，macOS Unity）：按用户决定“聚焦移植与反馈”跑108项中的56项：47通过、8失败（开局被拒无提示、服务端全选不去重、寒霜未接入、混合关出蛇波序、复刻音效基础形态回退旧音、英/俄卡名压视频按钮、俄41关标题仍压通行证、阿语Flame Ray漏翻）、1执行遗漏（外围结算）、52用户排除；生命周期TC-85/86/88/89/90首次实测通过。11-09开发另推e01180b2/4eca851c/5c9224bd与config d5fc0859并自测改反馈行26/27/28为已通过，尚未经AI复验。S-04（2026-11-04，client 4177b094/config 40aed93/server 2605@ba9bb524，macOS Unity）反馈表定向复验9项：5通过（全选客户端锁、P18可读提示、基础多束、多重射线四语文案〔按用户“Unity显示即可”改判〕、ESC/结算被拒显示）、4失败（服务端全选不去重、英/阿通行证重复词与英文退出文案仍在翻译母表、俄语41关标题压住i按钮）；其余81项为本轮范围外。S-02（2026-11-03，同版本21cf159/9f4436e，macOS Unity）90项：19通过、14失败、37阻塞、14执行遗漏、6用户排除（生命周期）；小兵/盾/混合无尽仍未生效，根因已定位为新关卡表未接入+实例白名单。S-01首轮85项：14通过、25失败、46阻塞；18条事项待统一决策。不能称这些战斗类型已通过。 |
 
 ## 再次验收先看
@@ -99,6 +99,7 @@
 | RUN-ENDLESS-ECON | 活动道具阶梯（ConstConfig）：刷新50100000 [1,1,2,2,3]、全部获得50100001 [1,2,3,4]、复活50100002 [1,2,4,6]，每局分别5/4/4次；GM `addasset pid item id n` 可补。卡碎片150000201/150000301 addasset 后自动转为卡牌cnt，SendActvRogueTowerCardUpStarReq 每次一档（0→5★共1000），满星返回22004，再 SendActvRogueTowerCardSkillUnlockReq(card,0..4) 解锁星级技能。 | S-07实测阶梯与剩余次数显示一致；满星后海潮/弹群单卡79,670，阵容183.5K→299.95K。后期复活收益低：4次复活共+790分（+7%），后三次各+42~112分。UIEnhanceCard 全部获得档位读 RestAllSelectionCnt（活动中实为已用次数，命名误导）。 |
 | RUN-ENDLESS-HP-RESULT | fbebaf7e 后四期无尽按 SpawnedDragonBodySegmentCount 计算龙组血量（scripts/phase4-dragon-group-hp）；失败页 ClickTipText 高80、preferredHeight 135、Truncate，第二行“请点击任意位置返回”不可见（scripts/phase4-result-tip-probe）。 | S-07：第1节6,000→第113节1.46M→第510节37.9亿，113→225节≈1.02^112，#63已通过；返回功能可用但提示截断，#65未通过。 |
 | RUN-ENDLESS-VERIFY-SCALE | 服务端 VerifyEndlessPower 用上报值精确查 ActivityDragonPowerVerify(100010934)，表只有 Value 1~700，查不到即 247172（日志 `endless power verify cfg miss`，与战力无关）；第4期客户端上报 Phase4EndlessRuntime.Score，ActDragonEndlessTemplateCfg 74 模板每个 score_budget=1000，所以积分一过700必被拒。排行分=4000+最高被接受值×10（上限11,000）同样按≤700设计。 | S-08（11-12，client f3770958）已验证：299,954战力首同步562通过，1027起全部拒绝，阵亡结算2,996分被拒（DEFEAT无积分），排行只记9,620；积分≤700时结算正常（主动退出16分EndAck=0）；ESC可离开被拒结算页；被拒后点挑战→“继续挑战”选取消即关旧局并可再开局。客户端血量成长/积分分摊修复不解决该问题，需前后端统一口径。复验时先看服务端日志 cfg miss 还是 verify fail，区分“表不覆盖”和“战力不足”。 |
+| CFG-ENDLESS-CENTER-PATH | 无尽关（41，LevelType=4→FormationSlotManager 底部布阵）判负只看蛇头走完自身 DragonPathID（DragonTComponent.HeadT>=1→Phase4PlayerLife.TryDamage），不看是否到底边；ActDragonEndlessTemplateCfg 的 LevelType 只被读成 gameMode 存着，蛇生成/判负都不用。原表 67 模板中 29 条中心模板（2,5,7,8,16,17,24,25,32,33,35,36,39,41,42,48~52,55,56,59,60,63,64,67~69）路径终点 y≈353~1499（屏幕中间），底部终点 y≈205~240；第3只蛇（Order10=T2）即中心路径，玩家看到“没触底就扣命/判负”。 | 2026-11-27 静态核实（正式 xlsx + DragonMovePoint 终点 + 客户端源码）。修复候选：hotfix 配置保留行ID/行数/Order，只把 29 条改 LevelType=1 + 同入场方向、长度最接近的 2450000xx 底部路径（T2 −27%、T39 −55% 偏短待策划确认）；运行实测待做。存档恢复 active 按 templateID、pending 按行下标，勿删行。 |
 
 ## 运行与界面覆盖
 
@@ -142,3 +143,20 @@ S-01的decision-confirmations.json已逐项确认18/18。决定不等于修复�
 | RUN-HUD-100-REMAINING | 待决体验观察：40关进度显示100%时，一组仍20166/1325998HP，之后要求复活。 | S-07（6c248026）原HUD及实体采样；推荐未全清前最多显示99%，由策划决定。不能表述成全体敌人已死仍失败，不据此覆盖旧反馈的开发结论。 |
 
 清理已验证：原登录标志、测试购买开关、AUTO及GameView恢复，三份隔离原存档按哈希恢复，自有回调与探针清理，未保存原本已脏场景；并发仓库改动全部保留。协作反馈表元信息可读但范围读取持续6000ms超时/断连，未写任何单元格，在线维护待服务恢复后按最新单元格合并。无新增共享脚本；身份绑定执行副本只保留本地。
+
+## 604版本日 NK-11182 增量（2026-11-30）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| RUN-REOPEN-604 | 当期活动 100109541（肉鸽）/100109543（排行）11-23 开 7 天已结束时，在本人服 door `actv newActv 100109541`、`actv newActv 100109543` 强开；`actv rtSetLvl <pid> 41`、`actv rtAddCard <pid> 0 5` 需玩家在线。阵容改在 UITowerDefenseCardSel：EditBtn → 点阵容卡移除 → 点列表卡加入 → SaveBtn（ActvRogueTowerTeamSaveAck）。 | 2610，client ddd3b151 |
+| RUN-KING-DRAG-HANDLER | 国王拖动用 FormationSlotManager.HandleTouch(Vector2, TouchPhase) Began→Moved→Ended，起点须选 IsPointerOverUIButton=false 的空区（如 540,600），有强化卡弹窗时先选卡。跟随国王技能：409 神圣之光、476 彼岸灯（MoveType=5），渲染名 Fx_Skill1_Hero_Zhennifo_Jiguang_01，但对象池复用且一次多束，按实例统计偏差不可判定。 | 604 部分验证；释放瞬间窗口内拖动仍需人工 |
+| UNIT-TEST-NK11182 | EditMode `RoguelikeSyncKingSkillOffsetTests.MovementSystemKeepsOffsetLockedAtCast`（mcporter UnityMCP.run_tests + get_test_job）1/1 通过，可作隔离证据。 | isolated |
+
+## 604 第五轮增量（2026-12-01，NK-11211 / NK-11185）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| RUN-PHASE4-EXCL-CARDS | 四期独立技能卡 100000102 幼龙追踪射线 / 100000201 环形海潮 / 100000301 游走弹群不在 DragonHero 表。GM addasset 碎片 150000102/150000201/150000301 后客户端 MTowerDefenseCard 才出现（rtAddCard 只改服务端，列表需重开刷新）。 | 604 r5 |
+| RUN-DRAW-AB | 判断「还有没有可抽卡」：MEnhanceUnitMgr.m_RandomUnitIdsInGame 记已抽，AddRandomUnitId 模拟抽出；对比 SEnhanceHeroMgr.HasAvailableHeroCard（旧）与 HasAvailableRandomUnit（新），SEnhanceSkillMgr.GetRandomCard 连抽验证；测完还原字典。 | 604 r5 受控 |
+| RUN-ECS-FRAME-RECORDER | 30ms 级瞬时技能用轮询抓不到：在 execute_code 里给 EditorApplication.update 挂回调，每帧 SystemAPI.GetGlobalLEntityManager + QueryEntities<SkillComponent> 记录目标 SkillID 实体出生/消失/Position，日志放 AppDomain.SetData，读完移除回调。ScreenBoundsTag 给屏幕中心与尺寸（本机 center z=0.26、30.72 高）。 | 604 r5（NK-11185 取证） |
+| RUN-ULT-OPTION-FIXTURE | 终极强化（SkillUlt=1，如 4300612 樱花消失爆炸）正常需多轮强化才出现；局内可用 MEnhanceCardMgr.AddCard(optionId) 直接加 buff 作夹具（EnhanceCardCheatDetector 未拦），结论需注明非自然获取。自动选卡：UIEnhanceCard 点 Click 节点，UIEnhanceSkill（抽到新技能）点 BtnClose。 | 604 r5 |

@@ -12,7 +12,7 @@
 | k1-dimension-treasure | 次元宝藏 / 次元矿洞 | 完美秘银、MineType3、双倍窗、Dimension_DoubleEffect | NK-11062 / dev | [次元宝藏档案](k1-dimension-treasure/experience.md) |
 | k1-giant-snake-phase4 | 巨蛇大作战4期 | 肉鸽塔防4期、Phase4Minion、混合无尽、计次盾 | NK-10652、NK-10657 / dev_NK-10652 | [巨蛇四期档案](k1-giant-snake-phase4/experience.md) |
 | k1-gm-auto-occupy | GM 自动占领 | LGmAutoOccupy、王座、禁迁、自动迁城 | dev_NK-9557 / 用户定向修复实测 | [自动占领档案](k1-gm-auto-occupy/experience.md) |
-| k1-kvk-sea-world | KVK海底世界 | 王座、KVK4、报名权限、动态赛季开关、独立地图、85模板、匹配隔离、深海遗迹、荒野狩猎 | NK-10712、NK-10714、NK-10707、NK-10715、NK-10735；NK-10886、NK-10887、NK-10888；NK-10924、NK-10993、NK-10947 / dev | [KVK海世界档案](k1-kvk-sea-world/experience.md) |
+| k1-kvk-sea-world | KVK海底世界 | 王座、KVK4、报名权限、动态赛季开关、独立地图、85模板、匹配隔离、深海遗迹、荒野狩猎 | NK-10712、NK-10714、NK-10707、NK-10715、NK-10735；NK-10886、NK-10887、NK-10888；NK-10924、NK-10993、NK-10947、NK-11019、NK-11190 / dev | [KVK海世界档案](k1-kvk-sea-world/experience.md) |
 | k1-lava-cave | 熔岩洞穴与科技扣费 | LavaCave、AP、批量科技升级 | NK-10750 / dev | [熔岩洞穴档案](k1-lava-cave/experience.md) |
 | k1-strongest-trial | 强者试炼 | type151、CommonScoreRank、白金兑换券、紫箱 | NK-10648 / dev | [强者试炼档案](k1-strongest-trial/experience.md) |
 | k1-commerce-shops | 次元、兑换与每日特购商城 | UIMergeShop、TFWTab、头像框券、城堡预览、稳定截图、DailyDeal、Type26、10069 | NK-10651、NK-10644、NK-10647 / dev | [商业商店档案](k1-commerce-shops/experience.md) |
@@ -34,7 +34,7 @@
 | k1-first-charge | 首充三日购 | FirstCharge、UIFirstCharge3dayNew、Ver1首充、克劳蒂亚spine、Hero_Spine_207_GiftBag、fly00 | NK-10604 / dev（c23f9d12、17e9cc94） | [首充档案](k1-first-charge/experience.md) |
 | k1-hero-treasure | 英雄秘宝／秘宝系统扩展 | 秘宝、TreasureRoot、UITreasureMain、奖励版本、独立进阶、第五槽 | NK-10994；NK-10780 / dev_NK-10780 | [秘宝档案](k1-hero-treasure/experience.md) |
 | k1-radar-one-click-dispatch | 雷达一键派遣 | 情报站、ExploreAtlasBatchCompleteReq、AtlasDispatchTroop 329、AP 未派遣原因 | NK-10951 / dev（7ca914ce10） | [雷达派遣档案](k1-radar-one-click-dispatch/experience.md) |
-| k1-skin-ui | 皮肤（装扮）界面 | UIShopSkin、喜欢、未拥有筛选、城堡【新】、SetSkinFavorite、ClearSkinNew | NK-10777（NK-10786/10787）/ dev | [皮肤界面档案](k1-skin-ui/experience.md) |
+| k1-skin-ui | 皮肤（装扮）界面、皮肤/头像框升级 | UIShopSkin、喜欢、未拥有筛选、城堡【新】、SetSkinFavorite、ClearSkinNew、行军皮肤升级、头像框升级、UISkinLvUpPanel、UIAvatarFrameLvUpPanel、白金兑换券 | NK-10777（NK-10786/10787）、NK-10778（NK-10789/10790）/ dev | [皮肤界面档案](k1-skin-ui/experience.md) |
 | k1-fte-guides | FTE版本选择与新手引导 | D2NewGuide、首次三选一、UIEnhanceCard、OPENING_CG、服段重叠 | NK-10903 / dev | [FTE引导档案](k1-fte-guides/experience.md) |
 | k1-red-envelopes | 红包与每周领取限制 | RedEnvelope、Maxtimes、城堡等级红包、跨端依赖、真实拒绝瞬态取证 | NK-10873（配表）、NK-10874（服务器） / dev | [红包验收档案](k1-red-envelopes/experience.md) |
 | k1-lord-equipment-box | 领主装备自选箱、BP与礼包 | LordEquipment、3320276、BP109550 | NK-10650、NK-10646 / dev | [领主装备箱档案](k1-lord-equipment-box/experience.md) |
@@ -44,6 +44,12 @@
 | k1-server-error-handling | 服务端错误日志处理 | NK-10757、error日志、ImmeUse、LegacyAutoUse、sender、GetPathsV2 | NK-10757 / dev | [错误日志档案](k1-server-error-handling/experience.md) |
 | k1-client-compilation | 客户端编译与SDK依赖 | CS0234、TGS.SocketIO、tgs.basic、UPM、ALLUSERSPROFILE | NK-10906 / dev | [客户端编译档案](k1-client-compilation/experience.md) |
 | k1-hero-deployed-equip-red | 未上阵英雄装备武器红点 | 未上阵、主将、副将、红点、349、353 | NK-10923 / dev | [英雄装备红点](k1-hero-deployed-equip-red/experience.md) |
+| k1-evil-battlefield | 邪灵战场 | EvilBtl、SceneTypeEvilBtl、ESB、迁城3052、ebc/ebe | NK-11147 / dev | [邪灵战场档案](k1-evil-battlefield/experience.md) |
+| k1-summon-altar | 召唤阵/召唤兽颜色 | SummonAltar、SummonPetSkinColour、3051有部队在外行军 | NK-11203 / dev | [召唤阵档案](k1-summon-altar/experience.md) |
+| k1-world-map-hud | 大地图 HUD 按钮点击区 | 搜寻宝箱、AnniversarySearchChestBtn、raycastPadding | NK-11202 / dev | [大地图HUD档案](k1-world-map-hud/experience.md) |
+| k1-lord-museum | 领主的博物馆 / 景观收藏品 | 博物馆、景观、Landscape、收藏品属性名 | NK-11114、NK-11082 / dev | [领主的博物馆](k1-lord-museum/experience.md) |
+| k1-hero-awaken-reset | 英雄觉醒重置（老英雄） | 觉醒重置、潜能原晶激活、ReLevel | NK-11213 / dev | [英雄觉醒重置](k1-hero-awaken-reset/experience.md) |
+| k1-activity-schedule | 活动排期与时长 | actv timeset、ActvOnline Duration、圣诞一期 | NK-11115 / dev | [活动排期与时长](k1-activity-schedule/experience.md) |
 
 新增功能按 [档案模板](../assets/feature-experience-template.md) 创建 `features/<featureId>/experience.md` 并登记在本表；同功能改名、换分支或新一轮验收更新原档案。泛称“矿工”“特殊设备”“迷雾”或“首杀”只作为搜索线索，按需求确认归属。出生与迷雾专项和大地图主档案相互链接，同一分支不自动合并不同范围的结论。
 

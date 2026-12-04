@@ -36,6 +36,7 @@
 
 | 来源ID | 日期 / 批次 | 需求版本 / 三端版本 | 文件或文档定位 | 验证层级 / 可访问情况 |
 |---|---|---|---|---|
+| DB-SRC06 | 2026-11-27 nk11040-20261127-r11 | config d93b1fcb81 · game 1911b9f1ed（2605 #12590）· client 0e362687fe87（Jenkins #1576，代码 dc39fe49c017） | FunctionPreview/.tmp/nk11040-20261120（plan/state/baseline-r11、evidence/r11、shots/*r11*）、reports/nk11040-20261127-r11-unity | Unity 实测首批投放方案；4/5，俄语 40/41 未译 |
 | DB-SRC05 | 2026-11-27 nk11040-20261127-r10 | config d93b1fcb81 · game 1911b9f1ed（2605 #12590）· client dc39fe49c017（Jenkins #1574） | FunctionPreview/.tmp/nk11040-20261120（plan/state/baseline-r10、evidence/r10）、reports/nk11040-20261127-r10-server | 首批投放方案；服务端 console 路径；Unity 未跑 |
 | DB-SRC04 | 2026-11-24 nk11040-20261124-r9 | client 66b3441fbee6（Jenkins #1524）· game 1911b9f1ed（2605 #12507）· config c2fa9dc95a | FunctionPreview/.tmp/nk11040-20261120（plan/state/baseline-r9、evidence/r9）、reports/nk11040-20261124-r9-unity | 第 2 点战斗机制特性；Unity + 服务器 console 实战；本地证据 |
 | DB-SRC03 | 2026-11-23 nk11040-20261123-r4 / -r5 | client a5ed7c22c1aa · game aab77a7f6d · config 85fd6bf71e | reports/nk11040-20261123-r4-unity（蓝底框版，已被 r5 替代）、-r5-unity | Unity 运行验收；本地证据 |
@@ -81,3 +82,15 @@
 | DB-OP-09 | 本机访问 Google 翻译母表导出会超时（curl 307 后 60s 无数据），Editor 内 I18NBootStrap 一直 GoogleSheetIsDone=False。新 key 走 Jenkins K1_Build_Config_I18N_Mac（Config+I18N）同步到客户端分支后快进本地，Unity 读 tsv 即可显示 | 英/俄/阿未翻译时 tsv 里值为空 | 已验证 | 2026-11-24 / DB-SRC04 |
 | DB-CODE-04 | 首批投放方案后特性类型为 34 连击值/35 暴击值/36 闪避值/37 额外伤害/40 暴击伤害(21051)/41 连击伤害(21052)；38/39 从表中移除，其多语言 key 已有各语种「反击/克制」译文，留给后续批次。客户端特性提示 `DPetBreedUtil.GetTraitDesc` 万分值用 `0.0#`、部队战力详情 `TroopPowerUI.FormatMechPropValue` 有第二位小数时精度 2 | 战报 BattleMechInfo 只列编队实际拥有的机制（r10 为 mechId 1~4）；暴伤/连伤是暴击/连击伤害分量，不单列 | 已验证 dev_NK-11040 | 2026-11-27 / DB-SRC05 |
 | DB-ENV-07 | 2605 重部署（#12590）后旧 console 角色在 door 回 `mongo: no documents`，需要重新建角（pid 仍递增）。con.py 的身份参数要分成两个 argv（`--pid 267991`），写成 `--pid=267991` 会吞掉第一条命令 | 战报解码器需在 game 模块内编译：临时放 cmd/ 下 go build 到 /tmp 后立即删除源码 | 已验证 | 2026-11-27 / DB-SRC05 |
+| DB-OP-10 | console 新建的角色要在 Unity 看守护龙，得先按 DB-ENV-01 解锁（finishall / tochapter 7 / dragonLvl 4 9），重登后打开主界面，客户端才会拉到 WhelpDict；不解锁时详情页全是 EMPTY 占位、IsOpen=False | 解锁前用 console 做的委派在解锁后客户端照常显示 | 已验证 | 2026-11-27 / DB-SRC06 |
+| DB-OP-11 | 部队战力详情是 LoopListView：要看末尾的战斗机制属性，反射 `_loopListView.MovePanelToItemIndex(_listCount-1, 0)`，改 ScrollRect 位置无效；关闭时用 FullName `UI.TroopPowerUI+Layer`（按 Name=="Layer" 会命中别的类，重开不刷新）。暴击伤害一行包含服务端 ShowPower 自带的基础爆伤 0.2 | 邮件窗口可直接 ShowLayer<UI.Mail.UImail>，「战报」页签后按时间点开，详情→契约伤害 | 已验证 | 2026-11-27 / DB-SRC06 |
+| DB-ENV-08 | 本机 k1_client 在 dev 与 dev_NK-11040 间切换要重导约 5500 个文件；后台 Unity 的 delayCall Refresh 不触发，要在 execute_code 里同步调 AssetDatabase.Refresh（mcporter 30s 超时但 Unity 会继续）。切换后编辑器里图集精灵 texture 为空显示白块，PackAllAtlases 无效，属环境问题，只影响截图观感 | Jenkins K1_Build_Config_I18N_Mac 可能因节点连 Google 超时失败（#1575），直接重跑即可 | 已验证 | 2026-11-27 / DB-SRC06 |
+
+## 604 版本日 Unity 增量（2026-12-01，批次 v604-20261130-r1-claude 第四轮）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| DB-604-ENTRY | dev 合入后本人 2610 角色只需 door `tochapter <pid> 7` + `dragonLvl <pid> 4 9` 即 DPetBreedUtil.IsOpen=True（未做 finishall/oneclickstrength）；入口为训练主界面右下龙蛋气泡 DPetBreedBubble（tapxy 屏幕坐标约 850,1625），打开 UIDPetBreedMainWnd 并触发 HatchInfo/WhelpList/EggList 请求。 | 604，client 817ece3a，game e0fbf8a0 |
+| DB-604-CHAIN | 龙裔重塑闭环：破碎大陆商店（KVK 任务商店货架 1003 第 51 行，NK-11214 恢复 VersionReward 80251017/80252027）买 100120006×1 → 详情顶部 TroopRerollBtn → 确认框 `BigYellowBtn2(Clone)` → TroopRerollAck 兵种变化、道具扣 1、飘字「重塑成功，兵种变为X」；道具为 0 时弹 UIComplementPop「获取道具」并列出破碎大陆商店来源（Itemaccess 已配，DB-ISSUE-01 的飘字兜底不再触发）。 | 604 |
+| DB-604-MECH | 列表项 AddBtn 直达委派弹窗→「委派」→选择守护龙；委派后 door `bondmech_props <pid> 0` 可见 21045/21046/21051 进编队级与出征快照，与特性提示数值一致（万分值 200→2.0%）。 | 604 |
+| DB-604-I18N | 当前 tsv 已有 DragonBreedTraitType_name/desc_40/41 的英/俄/阿译文（r11 俄语缺口已补）；本轮运行时只看简中。 | 604 tsv 层 |
