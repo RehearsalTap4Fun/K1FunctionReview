@@ -1,5 +1,7 @@
 # 服务端错误日志处理：验收经验档案
 
+**历史证据范围**（历史批次的范围记录，不是本轮验收结论；档案更新 2026-11-04）：阶段进行中：13 passed / 28 blocked / 2 pending，保留partialExecution；普通PvE首杀1→39及正常治疗已取证，PATH/MAP目标分支未通过；新轮保留数据续验
+
 | 字段 | 内容 |
 |---|---|
 | featureId | k1-server-error-handling |
