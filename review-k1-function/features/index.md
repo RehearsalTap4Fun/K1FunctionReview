@@ -7,6 +7,7 @@
 | k1-knight-badge | 骑士徽章批量升级 | 勋章、Badge、BadgePop、KnightBadgeUpgradeReq、升级N次 | NK-10979 / dev | [骑士徽章档案](k1-knight-badge/experience.md) |
 | k1-royal-treasure-chest | 皇室宝箱（十分支） | RoyalTreasureChest、十分支、TABLE_CONFIG_10 | NK-11123 / dev | [皇室宝箱档案](k1-royal-treasure-chest/experience.md) |
 | k1-dragon-breed | 巨龙培育 / 守护龙 | DPetBreed、幼龙、Whelp、兵种重塑、龙裔重塑、TroopReroll、龙巢、守护龙特性、战斗机制特性、契约伤害 | NK-11040、NK-11081 / dev_NK-11040 | [巨龙培育档案](k1-dragon-breed/experience.md) |
+| k1-dragon-soul | 龙魂 / 龙皮肤 | DragonSoul、珍藏册、31节点天赋、可培养红点 | NK-11047、NK-11046 / dev_NK-11046 | [龙魂档案](k1-dragon-soul/experience.md) |
 | k1-dragon-nest-guard | 龙巢守卫 | 龙巢宝库、DragonNestGuard、dng、宝箱钥匙、开箱上限 | NK-11074 / dev | [龙巢守卫档案](k1-dragon-nest-guard/experience.md) |
 | k1-city-relocation | 迁城、落城、退盟随机迁城 | CityTeleportManager、IsNeedDownCity、alliance_auto_quit_move、create_test_union | NK-11066 / dev | [迁城档案](k1-city-relocation/experience.md) |
 | k1-dimension-treasure | 次元宝藏 / 次元矿洞 | 完美秘银、MineType3、双倍窗、Dimension_DoubleEffect | NK-11062 / dev | [次元宝藏档案](k1-dimension-treasure/experience.md) |
