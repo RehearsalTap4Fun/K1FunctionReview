@@ -39,6 +39,7 @@
 
 - entryId：`dws-axls-multiple-images-preserve-20261111`；适用范围：本批次DWS CLI实际返回的schema与axls表格，复用前须重新查支持能力。
 - `sheet write-image` 在本次实测中替换目标单元格已有图片，不是追加。先完整读取该单元格所有图及文本，保留原resourceId/resourceUrl；有其他协作者变化时重新合并，不盲写。
+- 原有图片若只能从 `range read` 取得 `resourceId`、拿不到真实 `resourceUrl`（巨蛇四期档案 TOOL-FEEDBACK-IMAGE-APPEND 的情况），下面的 richText 写法保不住原图；改用浏览器图片面板逐张追加。完整的判断顺序见 [反馈表字段整理](feedback-document.md#7-反馈表字段整理与格式保留)。
 - 本版 `dws schema --cli-path 'sheet range update' --compact` 明确支持 `type:richText`、`texts`内image子项；`resourceId`单独不足，必须提供真实`resourceUrl`。这是live schema证明的新格式，不是顶层`type:image`。本次先media-upload真实本地图片，随后一次写入含全部图片的richText，再完整回读D2；不要把此方法用于尚不支持该格式的旧CLI。
 - 多图写入成功后仍逐图核验：通过文档真实resourceId调用 `doc +media-preview` 下载，实际打开，并核下载字节与原图SHA一致。相对resourceUrl不能作为群消息HTTPS图片链接；播报另取真实临时downloadUrl，签名链接只保留私有台账。
 - 本次两张真实英俄失败图片同时回读与逐图打开成功；不能仅凭write响应或图片数量声称原图已保留、附件可用。
