@@ -55,6 +55,7 @@
 | k1-android-16kb | Android16KB与废弃Google插件 | GNU_RELRO、libnative-googlesignin、google-signin-support | NK-11277 / dev_NK-11277 | [Android16KB档案](k1-android-16kb/experience.md) |
 | k1-knight-badge-batch-upgrade | 骑士徽章批量升级（NK-10979本地复验） | 勋章、Badge、BadgePop、KnightBadgeUpgradeReq、批量升级 | NK-10979 / dev_NK-10979 | [骑士徽章批量升级档案](k1-knight-badge-batch-upgrade/experience.md) |
 | k1-lord-equipment-redpoint | 领主装备与符文红点 | 领主装备、符文、红点、开服时间模拟 | NK-11144 | [领主装备与符文红点档案](k1-lord-equipment-redpoint/experience.md) |
+| k1-newyear-crystal-house | 新年水晶屋（元旦活动） | CrystalHouse、许愿屋、水晶球、许愿券、111590、111591、ActivitiesDLC | NK-11159、NK-11154 / dev_NK-11154 | [新年水晶屋档案](k1-newyear-crystal-house/experience.md) |
 
 新增功能按 [档案模板](../assets/feature-experience-template.md) 创建 `features/<featureId>/experience.md` 并登记在本表；同功能改名、换分支或新一轮验收更新原档案。泛称“矿工”“特殊设备”“迷雾”或“首杀”只作为搜索线索，按需求确认归属。出生与迷雾专项和大地图主档案相互链接，同一分支不自动合并不同范围的结论。
 
