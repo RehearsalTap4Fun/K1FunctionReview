@@ -94,3 +94,13 @@
 | DB-604-CHAIN | 龙裔重塑闭环：破碎大陆商店（KVK 任务商店货架 1003 第 51 行，NK-11214 恢复 VersionReward 80251017/80252027）买 100120006×1 → 详情顶部 TroopRerollBtn → 确认框 `BigYellowBtn2(Clone)` → TroopRerollAck 兵种变化、道具扣 1、飘字「重塑成功，兵种变为X」；道具为 0 时弹 UIComplementPop「获取道具」并列出破碎大陆商店来源（Itemaccess 已配，DB-ISSUE-01 的飘字兜底不再触发）。 | 604 |
 | DB-604-MECH | 列表项 AddBtn 直达委派弹窗→「委派」→选择守护龙；委派后 door `bondmech_props <pid> 0` 可见 21045/21046/21051 进编队级与出征快照，与特性提示数值一致（万分值 200→2.0%）。 | 604 |
 | DB-604-I18N | 当前 tsv 已有 DragonBreedTraitType_name/desc_40/41 的英/俄/阿译文（r11 俄语缺口已补）；本轮运行时只看简中。 | 604 tsv 层 |
+
+## NK-11140 / NK-11139 游历中守护龙遣散增量（2026-12-07，批次 nk11140-20261207-r1，仅 Unity）
+
+| entryId | 经验 | 证据边界 |
+|---|---|---|
+| DB-ROAM-DISMISS-01 | 游历中守护龙允许单只与批量遣散：客户端 `DPetBreedUtil.CanBatchDismiss` 与 `UIDPetBreedDisbandWnd.OnClickRelease` 移除 `IsOnHook` 拦截；`MDPetBreedMgr.OnDismissAck` 以回包 `ack.roamInfos` 更新 `ExploreStageSummaries`（同步修正原 `bindWhelpID == id` 误写 `roamWhelpID = -1` 的缺陷），按关卡派发 `DPetBreedExploreRoamInfoUpdate` 与 `DPetBreedExploreSummaryUpdate` 并刷新 HUD 气泡。 | NK-11140 Unity 实测通过（TC-1/TC-3）；client `dev_NK-11139`，game `ee2fc63be816`（2975） |
+| DB-ROAM-DISMISS-02 | 跨关卡游历弹窗防护：`UIDPetBreedOnHookWnd` 的 `OnRoamInfoUpdate` / `OnRoamClaimResult` / `OnRoamChangeWhelpResult` 需校验 `m_Data == null \|\| info.stageID != m_Data.StageID`，防止打开 Stage A 游历弹窗时遣散 Stage B 游历龙误覆写 Stage A 界面。 | NK-11140 Unity 实测通过（TC-2） |
+| DB-ROAM-DISMISS-03 | 游历产出结算防重复弹提示：服务端 `DPetBreedStopRoamOnDismiss` 通过 `AddAssets` 发放 `roamRewards`，客户端 `PlayerAssetsMgr.OnAssetNtf` 自动弹获得道具飘字，`OnDismissAck` 不再额外调用 `ShowRewardTips(ack.roamRewards)`。 | NK-11140 Unity 实测通过（TC-4，`21111002 +4`、`100120001 +17`） |
+| DB-ROAM-GM-01 | 游历验收前置 GM 组合：`timeadd 48h`（Go `time.ParseDuration` 需带单位 `h/m/s`，纯秒数会报错）→ `finishall` → `tochapter 7` → `dragonLvl 4 9` → `dpetbreedAddEgg 1005 6` / `1006 2` → `dpetbreedQuickHatch` → `dpetbreedExploreProgressFull`；测试游历产出结算可在专属服执行 `timeadd 2h`。 | 专属服 2975 实测通过 |
+| DB-ROAM-DEPLOY-01 | 个人远程服部署若报 `pprof http start failed: bind: address already in use`，可通过宿主机 `ss -tlnp` 查空闲 pprof 端口（`28000 + server_id`）并换空闲 `server_id` 重跑（本次 2970 端口冲突，切换 2975 成功）。 | 宿主机 172.20.90.39 实测 |

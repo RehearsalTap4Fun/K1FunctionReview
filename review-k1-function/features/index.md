@@ -1,4 +1,4 @@
-# 功能验收经验索引
+﻿# 功能验收经验索引
 
 按名称、别名、关联需求或分支找到档案后，执行 [经验读写规则](../references/feature-experience.md)。只读取本次相关档案。本表只保留查找字段，仅在新增功能、改名、补充别名或关联需求变化时修改；每个功能的历史证据范围和档案更新日期记在其档案标题下。
 
@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | k1-knight-badge | 骑士徽章批量升级 | 勋章、Badge、BadgePop、KnightBadgeUpgradeReq、升级N次 | NK-10979 / dev | [骑士徽章档案](k1-knight-badge/experience.md) |
 | k1-royal-treasure-chest | 皇室宝箱（十分支） | RoyalTreasureChest、十分支、TABLE_CONFIG_10 | NK-11123 / dev | [皇室宝箱档案](k1-royal-treasure-chest/experience.md) |
-| k1-dragon-breed | 巨龙培育 / 守护龙 | DPetBreed、幼龙、Whelp、兵种重塑、龙裔重塑、TroopReroll、龙巢、守护龙特性、战斗机制特性、契约伤害 | NK-11040、NK-11081 / dev_NK-11040 | [巨龙培育档案](k1-dragon-breed/experience.md) |
+| k1-dragon-breed | 巨龙培育 / 守护龙 | DPetBreed、幼龙、Whelp、兵种重塑、龙裔重塑、TroopReroll、龙巢、守护龙特性、战斗机制特性、契约伤害、游历、遣散、UIDPetBreedOnHookWnd | NK-11040、NK-11081 / dev_NK-11040；NK-11139、NK-11140 / dev_NK-11139 | [巨龙培育档案](k1-dragon-breed/experience.md) |
 | k1-dragon-soul | 龙魂 / 龙皮肤 | DragonSoul、珍藏册、31节点天赋、可培养红点 | NK-11047、NK-11046 / dev_NK-11046 | [龙魂档案](k1-dragon-soul/experience.md) |
 | k1-dragon-nest-guard | 龙巢守卫 | 龙巢宝库、DragonNestGuard、dng、宝箱钥匙、开箱上限 | NK-11074 / dev | [龙巢守卫档案](k1-dragon-nest-guard/experience.md) |
 | k1-city-relocation | 迁城、落城、退盟随机迁城 | CityTeleportManager、IsNeedDownCity、alliance_auto_quit_move、create_test_union | NK-11066 / dev | [迁城档案](k1-city-relocation/experience.md) |
@@ -27,7 +27,7 @@
 | k1-cold-server-recruitment | 冷库服与召集活动调整 | 冷库迁服、冷库召集、ColdServer、coldsrc、UnionCross | NK-9710 / dev_NK-9710、dev | [冷库服档案](k1-cold-server-recruitment/experience.md) |
 | k1-google-play-achievements | Google Play 成就接入 | Google Play 成就、CPE 成就、CpeTask、LittleGameAchievement | NK-8028 / dev_NK-8028 | [Google Play 成就档案](k1-google-play-achievements/experience.md) |
 | k1-radar-monster-first-kill | 雷达怪物击杀计数优化 | 普通雷达怪、雷达规则更新、选级、攻击、首杀隔离 | NK-9973、配套 NK-9974 / dev_NK-9973 | [雷达怪物档案](k1-radar-monster-first-kill/experience.md) |
-| k1-anonymous-login-password | 匿名账号登录密码稳定性 | ClientLoginPassword、匿名登录、杀进程、密码指纹 | NK-10861 | [匿名密码档案](k1-anonymous-login-password/experience.md) |
+| k1-anonymous-login-password | 匿名账号登录密码与渠道凭据身份配对 | ClientLoginPassword、匿名登录、q3kxs、600映射、杀进程、密码指纹 | NK-10861、NK-11234 | [匿名密码档案](k1-anonymous-login-password/experience.md) |
 | k1-throne-war-king-skill | 国王技能与城堡技能弹窗 | 王座战、禁锢、UIPlayerCityInfo、UIThroneWarKingSkill | NK-10866 / CS-305229 | [国王技能档案](k1-throne-war-king-skill/experience.md) |
 | k1-svs-cross-map-switch | SVS跨服V1/V2地图切换与传送 | SVS、跨服王座战、跨服入侵战、ThroneCross、WMapTarget、MapSwitch | NK-10910 / dev_NK-10910（仅客户端） | [SVS地图切换档案](k1-svs-cross-map-switch/experience.md) |
 | k1-save-egg-mail | 巨龙前置迁移补偿邮件 | SaveEgg、345、60010003、RoyalChest、版本迁移、防重 | NK-10875 / dev | [龙蛋邮件档案](k1-save-egg-mail/experience.md) |
@@ -51,6 +51,10 @@
 | k1-lord-museum | 领主的博物馆 / 景观收藏品 | 博物馆、景观、Landscape、收藏品属性名 | NK-11114、NK-11082 / dev | [领主的博物馆](k1-lord-museum/experience.md) |
 | k1-hero-awaken-reset | 英雄觉醒重置（老英雄） | 觉醒重置、潜能原晶激活、ReLevel | NK-11213 / dev | [英雄觉醒重置](k1-hero-awaken-reset/experience.md) |
 | k1-activity-schedule | 活动排期与时长 | actv timeset、ActvOnline Duration、圣诞一期 | NK-11115 / dev | [活动排期与时长](k1-activity-schedule/experience.md) |
+| k1-christmas-adventure | 圣诞二期大冒险与个人进度独立领取 | ChristmasAdventure、TeamMonopoly、个人奖励顺序锁 | NK-11020、NK-11021、NK-11247 | [圣诞大冒险档案](k1-christmas-adventure/experience.md) |
+| k1-android-16kb | Android16KB与废弃Google插件 | GNU_RELRO、libnative-googlesignin、google-signin-support | NK-11277 / dev_NK-11277 | [Android16KB档案](k1-android-16kb/experience.md) |
+| k1-knight-badge-batch-upgrade | 骑士徽章批量升级（NK-10979本地复验） | 勋章、Badge、BadgePop、KnightBadgeUpgradeReq、批量升级 | NK-10979 / dev_NK-10979 | [骑士徽章批量升级档案](k1-knight-badge-batch-upgrade/experience.md) |
+| k1-lord-equipment-redpoint | 领主装备与符文红点 | 领主装备、符文、红点、开服时间模拟 | NK-11144 | [领主装备与符文红点档案](k1-lord-equipment-redpoint/experience.md) |
 
 新增功能按 [档案模板](../assets/feature-experience-template.md) 创建 `features/<featureId>/experience.md` 并登记在本表；同功能改名、换分支或新一轮验收更新原档案。泛称“矿工”“特殊设备”“迷雾”或“首杀”只作为搜索线索，按需求确认归属。出生与迷雾专项和大地图主档案相互链接，同一分支不自动合并不同范围的结论。
 
