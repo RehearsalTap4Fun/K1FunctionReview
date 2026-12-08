@@ -4,6 +4,8 @@ K1 功能审核 skill：需求对齐、静态预检、运行验收，以及线�
 
 完整入口：[review-k1-function/SKILL.md](review-k1-function/SKILL.md)。
 
+UI 专项验收包含效果图对照、显示走查和反馈复验。可直接使用内置 [验收流程](review-k1-function/references/ui-fidelity-review/workflow.md) 和 [八项核心清单](review-k1-function/references/ui-fidelity-review/checklist.md)。
+
 用户明确要求提交 Jira Bug 时，使用 [jira-bug-creator/SKILL.md](jira-bug-creator/SKILL.md)。此技能提供 NK 建单脚本和空配置模板，不包含个人凭证。
 
 流程讲解：[完整 SVG 动作流](docs/workflow/k1-skill-workflow.svg) · [分步演示 HTML](docs/workflow/k1-skill-workflow-demo.html)。演示包含测试用例生成、反馈表查找与新建、缺字段补建、逐项反馈维护及验收收尾；下载 HTML 与同目录 SVG 后用浏览器打开，支持步骤切换与缩放。
