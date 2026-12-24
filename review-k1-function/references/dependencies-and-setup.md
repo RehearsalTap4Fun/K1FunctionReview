@@ -35,14 +35,14 @@ Windows 与 macOS 均须由用户为本轮明确提供 K1 工程根目录；不�
 | 项目 | 接收者需要准备什么 | 保存位置与说明 |
 |---|---|---|
 | 测试服 Jenkins | 自己的 `username`、`apiToken` 与包含 `/jenkins` 等实际上下文的 `baseUrl` | 从本轮用户提供的工程根目录下 `K1Game/.jenkins.local.json` 读取，或用 `--config <本地文件>` 指定；用户名同时决定个人测试容器归属，不照抄分享者账号 |
-| 客户端构建 Jenkins | 对转换任务与目标平台打包任务有读取、构建权限的本人账号和 API Token | 与测试服 Jenkins 分开核验地址、账号和 Token；私有配置存仓库外，不把凭证写入请求、报告或分享包 |
+| 客户端构建 Jenkins | 本人账号和 API Token，可读取转换和打包任务的队列、参数、构建历史与日志，提交人另需构建权限 | 与测试服 Jenkins 分开核验地址、账号和 Token；私有配置存仓库外，不把凭证写入请求、报告或分享包 |
 | Git | 服务端、配表仓库的读取凭证；完整审核还需客户端仓库 | 使用个人 SSH key/agent 或 Git credential helper，包含必要的 LFS 读取权限。远端快照是非交互式执行，凭证必须预先可用 |
 | DWS | 本人钉钉 OAuth 登录及读取备份通知群、客户端打包通知群历史消息的权限 | DWS 管理登录态，按 `dws auth --help` / `dws auth login --help` 配置。正常使用无需把 access token 填进本 skill；组织使用自建 OAuth 应用时，另由管理员提供对应 AppKey/AppSecret 配置 |
 | K1 MCP | 被授权访问团队 `k1-mcp` 服务的个人连接配置；服务端能执行目标测试节点的只读 SSH 探针 | 配置在接收者自己的 MCP/mcporter 中。若网关要求 API Key/Token，在该连接的本地配置中填写；本脚本没有独立的 K1 API Key 字段，不猜测网关字段名 |
 
 当前脚本调用的是 **`mcporter call k1-mcp.ssh_exec`**。仅在 Codex 工具列表看到同名 MCP 不保证 mcporter 能发现它，须核验接收者本地 mcporter 配置；服务名称也必须匹配。SSH 认证由既有 MCP 服务管理，通常不需要再把服务器私钥交给 skill。
 
-运行验收所用客户端 Jenkins 账号需能读取并构建配置/多语言转换任务（优先 `K1_Build_Config_I18N_Mac`），真机包路径另需目标平台出包任务（Android 优先适用的 Mac 任务）的读取与构建权限。客户端构建 Jenkins 与测试服 Jenkins 可为不同实例，不能因一端认证成功推定另一端可用。测试服 Jenkins 至少需可读取“指定备份线上服”“自定义代码配表分支启动个人远程服”及实际下游“个人远程服务器部署”的参数、队列、构建记录和日志，并具备前两项的构建权限。测试节点的 MCP 账号需能执行 `hostname`、`docker ps -a`、`docker inspect`、`docker top`、`docker logs` 和 Python 只读探针。依赖清单不替代对具体线上 SID 备份、测试数据导入与本人实例重建的用户授权。
+运行验收所用客户端 Jenkins 账号需能读取配置/多语言转换任务（优先 `K1_Build_Config_I18N_Mac`），真机包路径另需目标平台出包任务（Android 优先适用的 Mac 任务）的读取权限。按[版本日选包顺序](runtime-client-modes.md#版本日选包顺序)复用或等待时，核对能读取其他执行人发起的队列项、实际构建提交和产物。只有发起转换或打包的执行人需要相应构建权限。客户端构建 Jenkins 与测试服 Jenkins 可为不同实例，不能因一端认证成功推定另一端可用。测试服 Jenkins 至少需可读取“指定备份线上服”“自定义代码配表分支启动个人远程服”及实际下游“个人远程服务器部署”的参数、队列、构建记录和日志，并具备前两项的构建权限。测试节点的 MCP 账号需能执行 `hostname`、`docker ps -a`、`docker inspect`、`docker top`、`docker logs` 和 Python 只读探针。依赖清单不替代对具体线上 SID 备份、测试数据导入与本人实例重建的用户授权。
 
 Android 真机路径还需 Android SDK `platform-tools/adb`（不在 PATH 时使用已安装 SDK 的绝对路径）、`build-tools` 中的 `aapt` / `apksigner` 等包校验工具、已开启 USB 调试并在本机授权的目标手机、足够下载/安装空间，以及访问钉钉通知内 APK HTTP 地址的内网/VPN。先只读确认 `adb devices -l` 显示目标序列号为 `device`、APK 链接可访问；是否真的完成安装和登录须按 [真机包安装链](android-package-install.md) 留本轮证据。
 
