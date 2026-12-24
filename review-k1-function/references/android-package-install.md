@@ -6,6 +6,10 @@
 
 **版本日提交前先查包。** 按[版本日选包顺序](runtime-client-modes.md#版本日选包顺序)执行。先用已登录的 DWS 只读检索已确认的客户端打包通知群，从本次版本基线可能出包的时间查到当前时间，覆盖本人启动技能之前的消息。例如用 `dws chat message search-advanced --conversation-ids "<打包群ID>" --query "打包完成" --start "<起始时间>" --end "<查询时间>" --limit 30 --cursor 0 --format json`，按 `nextCursor` 翻页。等包时增量查询，时间窗略有重叠，按消息 ID 去重。结合 Jenkins 记录按构建号或 APK 名补查，不能把群里暂时没有消息当成无人打包。
 
+从打包群通知读“客户端分支”，从 Jenkins 队列项或构建的 `actions[].parameters[]` 按名称读参数。Mac 安卓打包任务 `K1_Android_Build_FromMac` 用 `Branch`，配置转换任务用 `Client_Branch`。`Config_Branch` 只表示配置分支，其他任务先核对其参数定义。
+
+例如目标客户端为 `dev`，正在打包的任务为 `Branch=dev_NK-11509`、`Config_Branch=dev`，直接跳过。若队列里已有输入匹配的 `Branch=dev`，跟踪该队列 ID。若无匹配成品或在途任务，按选包流程提交 `dev`，由 Jenkins 排队。
+
 1. 优先核对适用的 Mac 打包任务，例如 `K1_Android_Build_FromMac`；检查当前参数、队列、构建结果、实际分支和产物。出包任务的 `Config=false` / `I18N=false` 表示该构建不负责转换，须另有本节点同输入的成功转换回执，并核对打包确实读取转换后的客户端资源。`Config_Branch` 参数默认值或通知中的“使用客户端配置”不能单独证明转换已进入包。
 2. 对复用、等待或新建的包，都要确认 Jenkins 终态成功，用 DWS 按该构建的时间窗及 APK 文件名或构建号核对打包通知。核对消息时间、机器人/群、客户端分支、配置来源、Entrance、开发者模式、包名和下载 URL 与选定构建一致。示例消息中的 `Mac打包机_<数字>` 是客户端构建号，须与 APK 文件名和日志对应。它不等于 Jenkins 任务自身的 build number。
 3. 通知中的“打包完成”与错误/警告总数需结合 Jenkins 结果和日志判断。保留构建 URL/编号、通知消息 ID、原文、错误和警告的核查结论；仅有通知、Jenkins SUCCESS 或同名 APK 都不足以证明功能验收通过。通知未到或与构建无法唯一关联时，不猜测最新链接。

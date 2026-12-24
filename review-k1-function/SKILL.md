@@ -78,7 +78,7 @@ description: Align K1 requirements and run static prechecks or runtime acceptanc
 | 重复运行操作、Unity 射线点击、Android 真机点击与截图、全新 Library 首次导入或 MCP 实例未接入、向钉钉单元格追加多图 | [已学习流程](references/learned-runtime-flows.md) |
 | MCP 取不到必要的运行时状态，或真机路径需要查看运行时状态 | [Feval 运行时诊断工具](references/feval-runtime.md) |
 | 建立或修订 `plan.json` | [计划字段与校验](references/runtime-plan-fields.md) |
-| 版本日验收（含续跑、补验和交接后的版本日条目） | [真机包资源冒烟检查](references/device-package-resource-smoke.md)。含真机路径时，提交前先按[版本日选包顺序](references/runtime-client-modes.md#版本日选包顺序)查打包群和 Jenkins，优先复用已有包，其次等待匹配任务，确实缺包才统一提交 |
+| 版本日验收（含续跑、补验和交接后的版本日条目） | [真机包资源冒烟检查](references/device-package-resource-smoke.md)。含真机路径时，提交前先按[版本日选包顺序](references/runtime-client-modes.md#版本日选包顺序)查打包群和 Jenkins，优先复用匹配包，只等待同客户端分支且构建输入匹配的任务。缺包时统一提交，无需等其他分支打完 |
 | 原 Jira 及关联单只有标题 | [标题级最低需求基线](references/runtime-title-baseline.md) |
 | 本轮来自 Pango 测试任务 | [Pango 测试任务](references/pango-test-tasks.md) |
 | 运行阶段缺环境，或 `自动部署服务器` 开启需要部署 | [Jenkins 测试环境](references/jenkins-test-environment.md) |
