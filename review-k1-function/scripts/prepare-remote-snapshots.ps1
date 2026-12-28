@@ -479,7 +479,7 @@ try {
             }
             [System.IO.File]::WriteAllText(
                 $alternatesPath,
-                $objectsPath.Replace([char]92, [char]47) + [Environment]::NewLine,
+                $objectsPath.Replace([char]92, [char]47) + [string][char]10,
                 (New-Object System.Text.UTF8Encoding($false))
             )
 
