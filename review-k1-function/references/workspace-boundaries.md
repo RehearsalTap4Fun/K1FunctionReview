@@ -24,4 +24,4 @@
 
 经验维护的文件写入例外：按 [经验读写规则](feature-experience.md) 更新本 Skill 的 `features/` 索引与档案，及已走通流程所需的 `features/<featureId>/scripts/` 模板和说明；既有公共执行脚本只引用，不因记录经验而自动改写。原始截图、回执、身份绑定执行副本仍保存在 FunctionPreview 的 `.tmp` / `reports`，不随 Skill 分享。此例外适用于静态与运行阶段的经验归档，不授权静态阶段执行运行脚本，也不改变三端正式仓库只读边界。
 
-运行过程文件按[归档与清理规则](runtime-artifact-cleanup.md#按任务收尾)逐文件清理。仅本轮登记的临时 Unity 缓存可按[独立收尾规则](runtime-artifact-cleanup.md#unity-临时缓存收尾)整目录回收。正式证据、用户原件和其他任务文件继续保留。
+运行过程文件按[归档与清理规则](runtime-artifact-cleanup.md#按任务收尾)逐文件清理。仅登记并已核实归属的[临时 Unity 工程](runtime-artifact-cleanup.md#unity-临时工程复用与回收)和[专属缓存](runtime-artifact-cleanup.md#unity-临时缓存收尾)可按各自规则整目录回收。复用原编辑器不授予删除其工程、缓存或 Hub 记录的权限。正式证据、用户原件和其他任务文件继续保留。

@@ -218,6 +218,8 @@ Pango 测试任务的评论状态图标、`scoped_passed` 标记和 `<pango-test
 
 每个需求或复验任务交付前，Agent 执行[按任务收尾](runtime-artifact-cleanup.md#按任务收尾)，在本项记录核实删除和保留结果。涉及在线附件时先逐图回读，再处理上传源。报告发布和游戏状态恢复分别使用 `publish` 和 `state.cleanup`，临时文件由 Agent 另行清理。
 
-### 6.2 Unity 临时缓存收尾
+### 6.2 Unity 临时工程与缓存收尾
+
+最后一个使用者按[临时工程复用与回收](runtime-artifact-cleanup.md#unity-临时工程复用与回收)处理本轮登记的工程。完成、取消或中断时分别回读工程路径、所属仓库的工作树列表和 Unity Hub 最近项目，在本项记录注明已回收、仍在复用或待清理的路径与原因。续跑时先复查暂留项。
 
 本轮正常结束或中止时，由 Agent 按 [Unity 临时缓存收尾](runtime-artifact-cleanup.md#unity-临时缓存收尾) 核对占用和复用依赖，自动回收符合条件的缓存，并将结果记入本轮收尾或交接记录。此步骤独立于反馈表同步、报告发布和游戏状态恢复。
