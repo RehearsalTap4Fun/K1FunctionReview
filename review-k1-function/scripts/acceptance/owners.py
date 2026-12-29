@@ -130,12 +130,12 @@ class OwnerResolver:
         return result
 
 
-def apply_mentions(payload, resolution):
+def apply_mentions(payload, resolution, *, label='负责人'):
     result = deepcopy(payload)
     ids = list(dict.fromkeys(uid for uid in resolution.get('userIds', [])
                              if isinstance(uid, str) and USER_ID.fullmatch(uid)))
     result['at'] = {'atUserIds': ids, 'isAtAll': False} if ids else {'isAtAll': False}
-    lines = ['**负责人**：' + ' '.join('@' + uid for uid in ids)] if ids else []
+    lines = [f'**{label}**：' + ' '.join('@' + uid for uid in ids)] if ids else []
     labels = {'OWNER_MISSING': '未填写', 'OWNER_INACTIVE': '已停用', 'OWNER_NOT_IN_GROUP': '不在接收群',
               'OWNER_AMBIGUOUS': '重名未确认', 'OWNER_ID_UNCONFIRMED': '身份未核实',
               'OWNER_LOOKUP_UNAVAILABLE': '身份查询不可用'}

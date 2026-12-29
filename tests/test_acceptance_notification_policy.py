@@ -22,6 +22,9 @@ def result(store, tmp_path, key, status, revision=0, event_id=None):
     proof = tmp_path / 'evidence.txt'
     proof.write_text('需求级证据与在线回读', encoding='utf-8')
     return store.record({'eventId': event_id or key, 'itemId': key, 'status': status,
+                         **({'functionPassed': True, 'sheetStatus': '已完成', 'compatibility': {
+                             'decision': 'not_required', 'basis': '客户端本地调整', 'references': [str(proof)]}}
+                            if status == 'passed' else {}),
                          'expectedItemRevision': revision, 'conclusionFinal': True,
                          'scopeComplete': True, 'conclusion': '结果：' + status,
                          'evidence': [str(proof)]})

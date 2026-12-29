@@ -190,7 +190,8 @@ def numbered_payload():
     return data
 
 
-def test_progress_sender_prefers_logged_in_user_and_uses_stable_send_key(robot):
+@pytest.mark.parametrize('label', ['负责人', '通知人'])
+def test_progress_sender_prefers_logged_in_user_and_uses_stable_send_key(robot, label):
     module, config = robot
     settings = json.loads(config.read_text(encoding='utf-8'))
     settings.update(openConversationId='cid-test', webhook='')
@@ -206,7 +207,7 @@ def test_progress_sender_prefers_logged_in_user_and_uses_stable_send_key(robot):
     client = module.ProgressSender(config, runner=run)
     data = numbered_payload()
     data['at']['atUserIds'] = ['user-1']
-    data['markdown']['text'] += '\n\n**负责人**：@user-1'
+    data['markdown']['text'] += f'\n\n**{label}**：@user-1'
     result = client.send(data, {'resolved': [{'userId': 'user-1', 'openDingTalkId': 'member-1'}]})
     assert result == {'outcome': 'accepted', 'code': 'DWS_USER_ACCEPTED'}
     assert calls[0] == ['auth', 'status', '--readonly']
@@ -215,7 +216,7 @@ def test_progress_sender_prefers_logged_in_user_and_uses_stable_send_key(robot):
     assert args[args.index('--chat-id') + 1] == 'cid-test'
     assert args[args.index('--idempotency-key') + 1] == 'k1-progress-0123456789ab-1'
     assert args[args.index('--at-open-dingtalk-ids') + 1] == 'member-1'
-    assert '<@member-1>' in args[args.index('--markdown') + 1]
+    assert f'**{label}**：<@member-1>' in args[args.index('--markdown') + 1]
 
 
 @pytest.mark.parametrize('binary_missing', [False, True])

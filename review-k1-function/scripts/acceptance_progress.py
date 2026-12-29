@@ -13,6 +13,8 @@ def execute(action, request, root, config_path=None):
     if action == 'check-config':
         return ProgressSender(config_path).check()
     store = ProgressStore(root)
+    if action == 'assess':
+        return store.assess(request)
     if action == 'init':
         return store.initialize(request)
     if action == 'sync':
@@ -39,7 +41,7 @@ def execute(action, request, root, config_path=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['check-config', 'init', 'sync', 'record', 'flush', 'summarize', 'status', 'resolve', 'preview'])
+    parser.add_argument('action', choices=['assess', 'check-config', 'init', 'sync', 'record', 'flush', 'summarize', 'status', 'resolve', 'preview'])
     parser.add_argument('--store-dir', type=Path)
     parser.add_argument('--request', type=Path)
     parser.add_argument('--config', type=Path)

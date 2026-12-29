@@ -4,6 +4,8 @@
   "expectedItemRevision": 0,
   "status": "failed",
   "owners": [],
+  "notifiers": [],
+  "execution": {"device": "", "owner": "", "batch": ""},
   "conclusionFinal": false,
   "scopeComplete": false,
   "conclusion": "替换为该需求本轮真实验收结论",

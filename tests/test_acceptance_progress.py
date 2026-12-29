@@ -41,8 +41,113 @@ def event(tmp_path, item='B', status='passed', revision=0, event_id='event-b', c
     evidence = tmp_path / (event_id + '.txt')
     evidence.write_text('已保存的需求级验收证据', encoding='utf-8')
     return {'eventId': event_id, 'itemId': item, 'expectedItemRevision': revision, 'status': status,
+            **({'functionPassed': True, 'sheetStatus': '已完成', 'compatibility': {
+                'decision': 'not_required', 'basis': '仅改新版客户端本地界面。', 'references': ['client/a.cs@123']}}
+               if status == 'passed' else {}),
             'conclusion': conclusion or status, 'conclusionFinal': True, 'scopeComplete': True,
             'evidence': [str(evidence)]}
+
+
+@pytest.mark.parametrize('release', ['608', '609'])
+@pytest.mark.parametrize('names', [['乙', '乙', '丙'], []])
+def test_version_failure_uses_current_contacts_and_preserves_device_receipts(
+        api, snapshot, tmp_path, release, names):
+    snapshot['source']['sheetName'] = release
+    snapshot['items'][1].update(owners=['甲'], notifiers=['旧通知人'])
+    store = api.ProgressStore(tmp_path / 'progress')
+    store.initialize(snapshot)
+    first = {'owner': '设备主人一', 'device': 'QA-1', 'batch': 'batch-a'}
+    second = {'owner': '设备主人二', 'device': 'QA-2', 'batch': 'batch-b'}
+    store.record({'eventId': 'start', 'itemId': 'B', 'status': 'running',
+                  'execution': first, 'expectedItemRevision': 0})
+    snapshot['items'][1].update(status='running', notifiers=names)
+    store.sync({**snapshot, 'expectedRevision': 1})
+    assert store.read()['items']['B']['notifiers'] == (['乙', '丙'] if names else [])
+    request = dict(event(tmp_path, status='failed', revision=1), execution=second, notifiers=names)
+    store.record(request)
+    assert store.record(request)['duplicate']
+    data = store.read()
+    assert data['events']['start']['execution'] == first
+    assert data['events']['event-b']['execution'] == second
+    assert data['items']['B']['owners'] == ['甲']
+    assert data['items']['B']['execution'] == second
+    assert len(data['outbox']) == 1
+
+    resolved, sent = [], []
+
+    class Sender:
+        def prepare_failure(self, recipients):
+            resolved.append(recipients)
+            return {'userIds': ['user-b', 'user-c'], 'unresolved': []}
+
+        def __call__(self, payload):
+            sent.append(payload)
+            return {'outcome': 'sent', 'code': 'TEST'}
+
+    store.flush(Sender())
+    assert resolved == ([['乙', '丙']] if names else [])
+    assert sent[0]['at'].get('atUserIds', []) == (['user-b', 'user-c'] if names else [])
+    assert sent[0]['at']['isAtAll'] is False
+    assert ('**通知人**' in sent[0]['markdown']['text']) == bool(names)
+
+
+def test_608_execution_is_required_before_assessment_and_record(api, snapshot, tmp_path):
+    snapshot['source']['sheetName'] = '608'
+    store = api.ProgressStore(tmp_path / 'progress')
+    store.initialize(snapshot)
+    request = dict(event(tmp_path), notifiers=['通知人'], owners=['经办人'])
+    for command in (store.assess, store.record):
+        with pytest.raises(ValueError, match='DEVICE_EXECUTION_REQUIRED'):
+            command(request)
+    assert store.read()['revision'] == 0
+    request['execution'] = {'owner': '执行人', 'device': 'QA-1', 'batch': 'batch-a'}
+    assert store.assess(request)['sheetStatus'] == '已完成'
+    store.record(request)
+    assert not store.read()['outbox']
+
+
+def test_607_failure_still_notifies_assignees(api, snapshot, tmp_path):
+    snapshot['source']['sheetName'] = '607'
+    store = api.ProgressStore(tmp_path / 'progress')
+    store.initialize(snapshot)
+    store.record(dict(event(tmp_path, status='failed'), owners=['甲'], notifiers=['乙']))
+    entry = store.read()['outbox'][0]
+    assert entry['mentionPolicy'] == 'failed_owner'
+    assert entry['owners'] == ['甲']
+
+
+def test_version_pass_requires_decision_and_real_old_package_coverage(store, tmp_path):
+    r = event(tmp_path)
+    decision = r.pop('compatibility')
+    with pytest.raises(ValueError, match='BASIS_REQUIRED'):
+        store.record(r)
+    c = r['compatibility'] = {'decision': 'required', 'basis': '服务端奖励会进入老包邮件。'}
+    assert store.assess(r) == {'status': 'waiting_compatibility', 'sheetStatus': '验收中'}
+    store.record({**r, **store.assess(r)})
+    assert store.status()['counts']['completed'] == 0
+    r.update(eventId='verify', expectedItemRevision=1)
+    c.update(admitted=['原包', '热更后'], admissionEvidence='准入快照',
+             target={'sid': '2910', 'serverBuild': 'gs-A', 'configBuild': 'cfg-A'},
+             profiles=[{'id': h, 'packageBuild': '605.apk', 'hotfix': h, 'covers': [h], 'basis': '同渠道同协议'}
+                       for h in ('原包', '热更后')])
+    test = {'profile': '原包', 'packageBuild': '605.apk', 'hotfix': '原包', 'device': 'QA 设备',
+            'path': 'installed_package', **c['target'], 'scenario': '领取邮件', 'observed': '未到账',
+            'result': 'failed', 'evidence': r['evidence']}
+    c['tests'] = [{**test, 'path': 'Unity'}]
+    with pytest.raises(ValueError, match='TARGET_MISMATCH'):
+        store.assess(r)
+    c['tests'] = [test]
+    assert store.assess(r) == {'status': 'failed', 'sheetStatus': '需要兼容处理'}
+    store.record({**r, **store.assess(r)})
+    r.update(eventId='retest', expectedItemRevision=2)
+    with pytest.raises(ValueError, match='RETEST_REQUIRED'):
+        store.assess({**r, 'compatibility': decision})
+    c['tests'] = [{**test, 'result': 'passed', 'observed': '已到账'}]
+    assert store.assess(r)['sheetStatus'] == '验收中'
+    c['tests'].append({**c['tests'][0], 'profile': '热更后', 'hotfix': '热更后'})
+    store.record({**r, **store.assess(r)})
+    assert store.read()['items']['B']['sheetStatus'] == '已完成'
+    assert not store.read()['items']['B']['compatibilityFixOpen']
 
 
 def test_counts_are_requirement_level_and_result_enqueue_is_atomic(store, tmp_path):

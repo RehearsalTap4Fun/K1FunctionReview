@@ -14,9 +14,10 @@ import time
 from .core import WorkflowError, atomic_json, canonical_hash, file_hash, read_json, reject_formal_write, require
 from .presentation import details, failure_message, summary_message
 from .owners import owner_names, apply_mentions
+from .old_client import assessment
 
 MODES = {'development': '功能验收', 'mainline_regression': '版本日验收'}
-STATUSES = {'pending', 'running', 'passed', 'failed', 'blocked'}
+STATUSES = {'pending', 'running', 'waiting_compatibility', 'passed', 'failed', 'blocked'}
 FINAL = {'passed', 'failed', 'blocked'}
 LABELS = {'passed': '通过', 'failed': '未通过', 'blocked': '阻塞'}
 
@@ -27,6 +28,21 @@ def stamp():
 
 def text(value):
     return isinstance(value, str) and bool(value.strip())
+
+
+def separate_roles(source):
+    version = str(source.get('sheetName') or source.get('versionLabel') or '')
+    return bool(re.fullmatch(r'[0-9]{3,8}', version)) and int(version) >= 608
+
+
+def execution_for(request):
+    execution = request.get('execution')
+    if execution is None and request.get('status') in ('pending', 'blocked'):
+        return None  # Released or blocked before an execution device was available.
+    keys = ('device', 'owner', 'batch')
+    require(isinstance(execution, dict) and all(text(execution.get(k)) for k in keys),
+            'DEVICE_EXECUTION_REQUIRED')
+    return {k: execution[k].strip() for k in keys}
 
 
 @contextmanager
@@ -91,7 +107,8 @@ def scope(snapshot):
 def counts(data):
     values = [i['status'] for i in data['items'].values()]
     return {'total': len(values), 'completed': values.count('passed'), 'pending': values.count('pending'),
-            'running': values.count('running'), 'incomplete': values.count('failed') + values.count('blocked')}
+            'running': values.count('running'), 'incomplete': sum(values.count(s) for s in
+                ('failed', 'blocked', 'waiting_compatibility'))}
 
 
 def evidence(paths, error='EVIDENCE_REQUIRED'):
@@ -162,6 +179,8 @@ class ProgressStore:
                     incoming[ident] = {**old, 'title': item['title']}
                     if 'owners' in item:
                         incoming[ident]['owners'] = owner_names(item['owners'])
+                    if separate_roles(snapshot['source']) and 'notifiers' in item:
+                        incoming[ident]['notifiers'] = owner_names(item['notifiers'])
                 else:
                     require(item['status'] == 'pending', 'NEW_ITEM_MUST_BE_PENDING')
                     incoming[ident] = {**item, 'revision': 0}
@@ -170,6 +189,20 @@ class ProgressStore:
             data.update(items=incoming, source=deepcopy(snapshot['source']), revision=data['revision'] + 1)
             atomic_json(self.path, data)
         return self.status()
+
+    def assess(self, request):
+        data = self.read()
+        item = data['items'].get(request.get('itemId'))
+        require(item is not None and request.get('expectedItemRevision') == item['revision'], 'ITEM_REVISION_CONFLICT')
+        if separate_roles(data['source']):
+            execution_for(request)
+        evidence(request.get('evidence'))
+        status, sheet = assessment(request, item)
+        if status in FINAL:
+            require(request.get('conclusionFinal') is True and text(request.get('conclusion')), 'FINAL_CONCLUSION_REQUIRED')
+        if status == 'passed':
+            require(request.get('scopeComplete') is True, 'SCOPE_INCOMPLETE')
+        return {'status': status, 'sheetStatus': sheet}
 
     def record(self, request):
         require(text(request.get('eventId')), 'EVENT_ID_REQUIRED')
@@ -193,6 +226,33 @@ class ProgressStore:
                     require(request.get('scopeComplete') is True, 'SCOPE_INCOMPLETE')
                 proof = evidence(request.get('evidence'))
                 conclusion_hash = canonical_hash([status, request['conclusion'].strip()])
+            source = data['source']
+            split = separate_roles(source)
+            execution = execution_for(request) if split else None
+            if split:
+                if 'notifiers' in request:
+                    item['notifiers'] = owner_names(request['notifiers'])
+                if execution:
+                    item['execution'] = execution
+                elif status in ('pending', 'blocked'):
+                    item.pop('execution', None)
+            version_item = (data['acceptanceMode'] == 'mainline_regression'
+                            or (source.get('sheetId') and str(source.get('sheetName', '')).isdigit()))
+            sheet_status = None
+            if (request.get('compatibility') is not None or status == 'waiting_compatibility'
+                    or (version_item and (status == 'passed' or request.get('functionPassed') is True))):
+                expected, sheet_status = assessment(request, item)
+                require(status == expected and request.get('sheetStatus') == sheet_status, 'COMPATIBILITY_STATUS_MISMATCH')
+                if status == 'waiting_compatibility':
+                    proof = evidence(request.get('evidence'))
+                item['compatibility'] = deepcopy(request['compatibility'])
+                item['sheetStatus'] = sheet_status
+                if sheet_status == '需要兼容处理' or status == 'passed':
+                    item['compatibilityFixOpen'] = status == 'failed'
+            elif version_item and status == 'failed':
+                require(request.get('sheetStatus', '未通过') == '未通过', 'COMPATIBILITY_STATUS_MISMATCH')
+                item['sheetStatus'] = '未通过'
+                item['compatibility'] = {'decision': 'undetermined', 'basis': '常规功能验收未通过，待修复后判断。'}
             at = stamp()
             item.update(status=status, revision=item['revision'] + 1, updatedAt=at)
             if status in FINAL:
@@ -203,11 +263,21 @@ class ProgressStore:
             data['revision'] += 1
             receipt = {'requestHash': request_hash, 'itemId': item['id'], 'status': status, 'at': at,
                        'evidence': proof, 'conclusion': request.get('conclusion', ''), 'counts': counts(data)}
+            if execution:
+                receipt['execution'] = execution
+            if split:
+                receipt['notifiers'] = owner_names(item.get('notifiers'))
+            if sheet_status:
+                receipt.update(sheetStatus=sheet_status, compatibility=deepcopy(item['compatibility']))
             if conclusion_hash and conclusion_hash != item.get('lastConclusionHash'):
                 if status == 'failed':
                     seq = len(data['outbox']) + 1
+                    # Freeze the recipients with the event. Never repurpose assignees or
+                    # the device owner, including when a contact has been cleared.
+                    recipients = ({'mentionPolicy': 'failed_notifier', 'notifiers': receipt['notifiers']}
+                                  if split else {'mentionPolicy': 'failed_owner', 'owners': owner_names(item.get('owners'))})
                     data['outbox'].append({'sequence': seq, 'itemId': item['id'], 'eventId': request['eventId'],
-                                           'mentionPolicy': 'failed_owner', 'owners': owner_names(item.get('owners')),
+                                           **recipients,
                                            'recordedAt': at, 'counts': counts(data),
                                            'payload': message(data, item, seq, at, request['conclusion'], request.get('display')),
                                            'delivery': 'pending', 'attempts': 0, 'nextAttemptAt': 0})
@@ -224,18 +294,21 @@ class ProgressStore:
         with locked(self.root):
             entry = deepcopy(self.read()['outbox'][sequence - 1])
         if (entry['delivery'] != 'pending' or entry.get('kind') == 'round_summary'
-                or entry.get('mentionPolicy') != 'failed_owner' or 'mentionResolution' in entry):
+                or entry.get('mentionPolicy') not in ('failed_owner', 'failed_notifier') or 'mentionResolution' in entry):
             return
+        notifier = entry['mentionPolicy'] == 'failed_notifier'
+        names = entry.get('notifiers' if notifier else 'owners', [])
+        label = '通知人' if notifier else '负责人'
         try:
-            resolution = prepare(entry.get('owners', []))
+            resolution = ({'userIds': [], 'unresolved': []} if notifier and not names else prepare(names))
         except Exception:
             resolution = {'userIds': [], 'unresolved': [{'name': name, 'code': 'OWNER_LOOKUP_UNAVAILABLE'}
-                          for name in entry.get('owners', []) or ['负责人']]}
+                          for name in names or [label]]}
         with locked(self.root):
             data = self.read()
             current = data['outbox'][sequence - 1]
             if current['delivery'] == 'pending' and 'mentionResolution' not in current:
-                current['payload'] = apply_mentions(current['payload'], resolution)
+                current['payload'] = apply_mentions(current['payload'], resolution, label=label)
                 current['mentionResolution'] = {**resolution, 'checkedAt': stamp()}
                 atomic_json(self.path, data)
 
@@ -353,7 +426,7 @@ class ProgressStore:
                     recent = [t for t in data.get('attemptTimes', []) if t > current - 60]
                     if current < data.get('sendNotBefore', 0) or len(recent) >= 15:
                         break
-                    if entry.get('mentionPolicy') == 'failed_owner':
+                    if entry.get('mentionPolicy') in ('failed_owner', 'failed_notifier'):
                         latest = data['items'].get(entry.get('itemId'), {})
                         event = data['events'].get(entry.get('eventId'), {})
                         expected_hash = canonical_hash(['failed', event.get('conclusion', '').strip()])

@@ -140,7 +140,7 @@ class RobotClient:
 
 
 OPEN_DINGTALK_ID = re.compile(r'[A-Za-z0-9_+/=-]{1,256}')
-OWNER_LINE = re.compile(r'^\*\*负责人\*\*：[^\n]*$', re.M)
+OWNER_LINE = re.compile(r'^(\*\*(?:负责人|通知人)\*\*：)[^\n]*$', re.M)
 
 
 class ProgressSender(RobotClient):
@@ -193,10 +193,10 @@ class ProgressSender(RobotClient):
             and OPEN_DINGTALK_ID.fullmatch(entry['openDingTalkId'])
         ))
         if mentions:
-            body = OWNER_LINE.sub('**负责人**：' + ' '.join('<@' + oid + '>' for oid in mentions), body)
+            body = OWNER_LINE.sub(lambda m: m[1] + ' '.join('<@' + oid + '>' for oid in mentions), body)
             args.extend(['--at-open-dingtalk-ids', ','.join(mentions)])
         elif user_ids:
-            body = OWNER_LINE.sub('**未能定向提醒**：负责人身份未核实', body)
+            body = OWNER_LINE.sub('**未能定向提醒**：接收人身份未核实', body)
 
         try:
             receipt = self.runner([*args, '--markdown', body])

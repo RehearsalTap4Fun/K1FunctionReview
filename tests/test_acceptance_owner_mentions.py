@@ -125,6 +125,9 @@ def record(store, tmp_path, item='A', status='failed', **extra):
     proof = tmp_path / 'proof.txt'
     proof.write_text('实际验收证据与在线回读', encoding='utf-8')
     return store.record({'eventId': item, 'itemId': item, 'expectedItemRevision': 0, 'status': status,
+                         **({'functionPassed': True, 'sheetStatus': '已完成', 'compatibility': {
+                             'decision': 'not_required', 'basis': '客户端本地调整', 'references': [str(proof)]}}
+                            if status == 'passed' else {}),
                          'conclusion': '真实结论', 'conclusionFinal': True, 'scopeComplete': True,
                          'evidence': [str(proof)], **extra})
 
