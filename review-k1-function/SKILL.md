@@ -1,6 +1,6 @@
 ---
 name: review-k1-function
-description: Align K1 requirements and run static prechecks or runtime acceptance, including UI fidelity review, screenshot comparison, multilingual display and screen adaptation checks. Use for version package acceptance, post-acceptance failed-item collection and repair via Jira and Unity recheck, DingTalk progress broadcasts, or preparing a personal test environment from an online game or battle server with Jenkins, DownKey, and independent code/config branches.
+description: Align K1 requirements and run static prechecks or runtime acceptance, including UI fidelity review, screenshot comparison, multilingual display and screen adaptation checks. Use for post-seal Gold build smoke tests (真机 Gold 包常规功能测试 G01–G11), version package acceptance, post-acceptance failed-item collection and repair via Jira and Unity recheck, DingTalk progress broadcasts, or preparing a personal test environment from an online game or battle server with Jenkins, DownKey, and independent code/config branches.
 ---
 
 # K1 需求对齐、运行验收与验收后修复
@@ -13,7 +13,7 @@ description: Align K1 requirements and run static prechecks or runtime acceptanc
 
 若当前技能仓库工作区干净、位于 `main` 且可快进，则只以 fast-forward 更新，并重新读取更新后的 `SKILL.md` 与本轮相关引用。若有未提交改动、处于其他分支或历史分叉，不 reset、clean、stash 或覆盖现有文件；从已获取的 `origin/main` 建立隔离工作树，在隔离副本中读取技能并执行本轮流程。不能获取远端或不能安全建立副本时，报告原因与实际使用的技能 SHA，不声称已更新；继续不依赖新版规则的核查，并明确版本未核实对结论的影响。
 
-用户明确要求调整验收播报或运行验收前置准备规则且改动已在本机验证时，发布前本机验收使用已验证的本地规则及对应引用，并记录 Git SHA 与本地改动。其余流程沿用上述技能同步规则。
+用户明确要求调整验收播报、运行验收前置准备规则或[封包后 Gold 清单](references/gold-package-smoke.md)且改动已在本机验证时，发布前本机验收使用已验证的本地规则及对应引用，并记录 Git SHA 与本地改动。其余流程沿用上述技能同步规则。
 
 每个本机验收任务从已安装的技能入口读取[按任务清理临时文件](references/runtime-artifact-cleanup.md#按任务收尾)。使用隔离工作树执行验收时也沿用这项收尾规则。
 
@@ -51,6 +51,7 @@ description: Align K1 requirements and run static prechecks or runtime acceptanc
 
 | 用户意图 | 完整读取 | 进入前要点 |
 |---|---|---|
+| 封包后 Gold 包验收 / Gold 真机常规测试 / 续跑 Gold | [Gold 包固定清单与付费边界](references/gold-package-smoke.md)，Android 仅复用[构建核验、下载与安装](references/android-package-install.md)，不触发新构建或部署 | 优先走此独立流程。目标 Gold 构建成功后只跑真机 G01～G11，两个付费子项必测，仅沙盒可完成支付。独立报告，不重跑进包项、认领回填或重做老包兼容。下方通用运行验收规则不扩大本轮范围。 |
 | 功能预检 / 静态预审 / 需求对齐 | [静态预审合同](references/quick-precheck.md)，并按其“开始前必读”读取需求对齐、项目合同和检查规则目录 | 远端只读静态流程，先完成需求对齐再预审；不要求用户切换或保持本地分支 |
 | UI 验收 / UI 还原度 / 效果图对照 / 视觉走查 / UI 反馈复验 | [UI 验收流程](references/ui-fidelity-review/workflow.md) 和 [八项核心清单](references/ui-fidelity-review/checklist.md) | 按现有基准验证还原度。只有实拍时可验显示质量。实际取证和反馈维护沿用运行验收的对应规则 |
 | 功能验收 / 版本日验收 / 运行验收 / Unity 实测 / 复验 / 继续补验 | [运行验收规则](references/runtime-acceptance.md)，以及下方[运行验收必读](#运行验收必读) | 阶段与客户端路径由用户指定，不凭分支名或日期猜测；已有有效交接直接续跑，不重问旧决定。运行阶段的工程、配置和服务器检查属于本阶段前置，不计入业务用例通过数 |
